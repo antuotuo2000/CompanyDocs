@@ -396,36 +396,39 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
       sx={{
         '& .MuiDialog-container': {
           alignItems: 'flex-start',
-          pt: { xs: 2, sm: '9vh' },
+          pt: { xs: 0, sm: '9vh' },
         },
       }}
       PaperProps={{
         elevation: 0,
         style: { backgroundColor: isDark ? '#101418' : '#FFFFFF' },
         sx: {
-          maxWidth: '640px !important',
-          width: { xs: 'calc(100% - 24px)', sm: '640px' },
+          maxWidth: { xs: '100vw !important', sm: '640px !important' },
+          width: { xs: '100vw', sm: '640px' },
           height: {
-            xs: 'min(520px, calc(100dvh - 32px))',
+            xs: '100dvh',
             sm: 'min(560px, calc(100dvh - 120px))',
           },
           minHeight: {
-            xs: 'min(520px, calc(100dvh - 32px))',
+            xs: '100dvh',
             sm: 'min(560px, calc(100dvh - 120px))',
           },
           maxHeight: {
-            xs: 'min(520px, calc(100dvh - 32px))',
+            xs: '100dvh',
             sm: 'min(560px, calc(100dvh - 120px))',
           },
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: '14px',
-          border: '1px solid',
+          borderRadius: { xs: 0, sm: '14px' },
+          border: { xs: 'none', sm: '1px solid' },
           borderColor: isDark ? 'rgba(194,224,255,0.16)' : '#DAE2ED',
           bgcolor: isDark ? '#101418' : '#FFFFFF',
-          boxShadow: isDark
-            ? '0 28px 64px rgba(0, 0, 0, 0.72)'
-            : '0 24px 56px rgba(16, 24, 40, 0.18)',
+          boxShadow: {
+            xs: 'none',
+            sm: isDark
+              ? '0 28px 64px rgba(0, 0, 0, 0.72)'
+              : '0 24px 56px rgba(16, 24, 40, 0.18)',
+          },
           overflow: 'hidden',
           m: 0,
           transition: 'none',
@@ -485,6 +488,7 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
           type="button"
           onClick={onClose}
           sx={{
+            display: { xs: 'none', sm: 'inline-flex' },
             px: 0.95,
             py: 0.35,
             borderRadius: '6px',
@@ -500,6 +504,26 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
           }}
         >
           esc
+        </Box>
+        <Box
+          component="button"
+          type="button"
+          onClick={onClose}
+          sx={{
+            display: { xs: 'inline-flex', sm: 'none' },
+            px: 0.5,
+            py: 0.5,
+            border: 'none',
+            bgcolor: 'transparent',
+            color: 'primary.main',
+            fontSize: '0.88rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+          }}
+        >
+          {isEn ? 'Cancel' : '取消'}
         </Box>
       </Box>
 

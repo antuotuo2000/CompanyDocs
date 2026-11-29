@@ -382,7 +382,7 @@ export function CoreCoverageShowcase() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 7, md: 10 } }}>
+    <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 7, md: 10 } }}>
       <Box
         sx={{
           display: 'grid',
@@ -465,12 +465,14 @@ export function CoreCoverageShowcase() {
                       ? isDark
                         ? '#3399FF'
                         : '#66B2FF'
-                      : 'transparent',
+                      : 'divider',
                     bgcolor: selected
                       ? isDark
                         ? 'rgba(0, 115, 230, 0.14)'
                         : '#F0F7FF'
-                      : 'transparent',
+                      : isDark
+                        ? 'rgba(255, 255, 255, 0.015)'
+                        : '#FFFFFF',
                     transition: 'all 140ms ease',
                     '&:hover': {
                       bgcolor: selected

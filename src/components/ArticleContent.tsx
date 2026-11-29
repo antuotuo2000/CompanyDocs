@@ -12,7 +12,7 @@ import type { Company } from '../data/companies';
 import { DIMENSIONS, getDimensionById, type DimensionId } from '../data/dimensions';
 import type { ResearchArticle } from '../data/articles';
 import type { CompanyVersion } from '../data/versions';
-import { getLiveArticlesFor, getLiveVersionsForCompany } from '../data/cmsStore';
+import { getLiveArticlesFor, getLiveVersionsForCompanyDimension } from '../data/cmsStore';
 import { DimensionIcon } from './BrandMark';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeArticle, localizeVersion } from '../i18n/dataLocale';
@@ -37,7 +37,7 @@ export function ArticleContent({
 
   const currentDim = getDimensionById(dimensionId);
   const nextDims = DIMENSIONS.filter((d) => d.id !== dimensionId).slice(0, 3);
-  const latestVersion = getLiveVersionsForCompany(company.ticker)[0];
+  const latestVersion = getLiveVersionsForCompanyDimension(company.ticker, dimensionId)[0];
   const locVersion = localizeVersion(activeVersion, lang);
   const vQuery = activeVersion.isLatest
     ? ''
@@ -49,7 +49,7 @@ export function ArticleContent({
       sx={{
         maxWidth: 820,
         mx: 'auto',
-        pt: { xs: 3, md: 5 },
+        pt: { xs: 3, md: 3.5 },
         pb: { xs: 10, md: 18 },
         px: { xs: 2, sm: 4 },
       }}

@@ -115,9 +115,9 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
             so every card stays strictly inside the shaded panel with generous padding on ALL screen widths! */}
       <Box sx={{ position: 'relative', overflow: 'hidden' }}>
         <Container
-          maxWidth="xl"
+          maxWidth="lg"
           sx={{
-            maxWidth: '1340px !important',
+            px: { xs: 2, sm: 3 },
             pt: { xs: 5.5, sm: 7, md: 0 },
             pb: { xs: 2, md: 0 },
           }}
@@ -127,7 +127,7 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
               display: 'grid',
               gridTemplateColumns: {
                 xs: 'minmax(0, 1fr)',
-                md: 'minmax(0, 4.4fr) minmax(0, 7.6fr)',
+                md: 'minmax(0, 4.5fr) minmax(0, 7.5fr)',
               },
               gap: { xs: 4, md: 5, lg: 6 },
               alignItems: 'center',
@@ -151,13 +151,13 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
                 }}
               >
                 <Box component="span" sx={{ color: '#007FFF', display: 'block' }}>
-                  {isEn ? 'See the Business Moat' : '洞察商业本质'}
+                  {isEn ? 'With Wang Anan' : '王安安带你'}
                 </Box>
                 <Box component="span" sx={{ color: 'text.primary', display: 'block' }}>
-                  {isEn ? 'Structured Global Equity' : '系统化全球企业'}
+                  {isEn ? 'See Business Moats' : '洞察商业本质'}
                 </Box>
                 <Box component="span" sx={{ color: 'text.primary', display: 'block' }}>
-                  {isEn ? 'Research Knowledge Base' : '深度投研知识库'}
+                  {isEn ? 'Decode Company Culture' : '深度调研企业文化'}
                 </Box>
               </Typography>
 
@@ -191,24 +191,17 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
               </Button>
             </Box>
 
-            {/* Right Institutional Investment Research Bento:
-                - Mobile (< md): Shows a compact rounded shaded panel with the core interactive part of the showcase
-                - Desktop (md+): Anchors ::before backdrop (left: 0, width: 100vw) strictly around the full 2-column Bento */}
+            {/* Right Institutional Investment Research Bento (Desktop md+ stays beside Hero copy) */}
             <Box
               sx={{
+                display: { xs: 'none', md: 'block' },
                 position: 'relative',
                 minWidth: 0,
-                p: { xs: 2, sm: 2.75, md: 3, lg: 3.75 },
-                borderRadius: { xs: '18px', md: 0 },
-                background: {
-                  xs: isDark
-                    ? 'linear-gradient(180deg, rgba(20,26,31,0.88) 0%, rgba(15,18,20,0.96) 100%)'
-                    : 'linear-gradient(180deg, #F4F7FA 0%, #EAF1F8 100%)',
-                  md: 'none',
-                },
+                pl: { md: 3, lg: 3.75 },
+                pr: { md: 0 },
+                py: { md: 3.5, lg: 4 },
                 '&::before': {
                   content: '""',
-                  display: { xs: 'none', md: 'block' },
                   position: 'absolute',
                   top: 0,
                   bottom: 0,
@@ -231,8 +224,25 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
         </Container>
       </Box>
 
-      {/* COVERED BRAND LOGOS (2×3 on Mobile, 6×1 on Desktop — Authentic SVG Icons!) */}
+      {/* COVERED BRAND LOGOS (2×3 on Mobile right under Hero CTA, 6×1 on Desktop) */}
       <CompanyBrandWall isDark={isDark} />
+
+      {/* Mobile (< md) HeroShowcase placed BELOW CompanyBrandWall */}
+      <Box sx={{ display: { xs: 'block', md: 'none' }, pb: 5 }}>
+        <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
+          <Box
+            sx={{
+              p: { xs: 2, sm: 2.75 },
+              borderRadius: '18px',
+              background: isDark
+                ? 'linear-gradient(180deg, rgba(20,26,31,0.88) 0%, rgba(15,18,20,0.96) 100%)'
+                : 'linear-gradient(180deg, #F4F7FA 0%, #EAF1F8 100%)',
+            }}
+          >
+            <HeroShowcase />
+          </Box>
+        </Container>
+      </Box>
 
       <Divider />
 
@@ -251,7 +261,7 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
           borderColor: 'divider',
         }}
       >
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
           <Box
             sx={{
               display: 'grid',
@@ -260,7 +270,7 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
               alignItems: 'start',
             }}
           >
-            <Box>
+            <Box sx={{ textAlign: { xs: 'center', md: 'left' } }}>
               <Typography
                 variant="overline"
                 sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '0.08em' }}
@@ -270,7 +280,16 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
               <Typography variant="h2" sx={{ fontSize: { xs: '1.85rem', md: '2.25rem' }, mt: 0.75, mb: 2 }}>
                 {isEn ? 'Why Wang Anan Data Center?' : '为什么建立「王安安 · 数据中心」？'}
               </Typography>
-              <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.8, mb: 3 }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: 'text.secondary',
+                  lineHeight: 1.8,
+                  mb: 3,
+                  maxWidth: { xs: 560, md: 'none' },
+                  mx: { xs: 'auto', md: 0 },
+                }}
+              >
                 {isEn
                   ? 'Public markets are filled with short-term noise. Long-term investment edge comes from deep, structured understanding of products, leadership, moats, culture, and financial quality.'
                   : '公开市场充斥着碎片化的短线资讯与情绪博弈，而真正决定长期投资胜率的，是对一家公司产品竞争力、管理层品格、商业模式护城河、组织文化与财务质量的系统理解。'}
@@ -291,6 +310,10 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
                       border: '1px solid',
                       borderColor: 'divider',
                       bgcolor: 'background.paper',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      textAlign: { xs: 'center', md: 'left' },
                     }}
                   >
                     <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 800, fontSize: '1.12rem' }}>
@@ -351,8 +374,15 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
       </Box>
 
       {/* SECTION 3: 5 ANALYSIS DIMENSIONS */}
-      <Container maxWidth="lg" sx={{ py: { xs: 7, md: 10 } }}>
-        <Box sx={{ maxWidth: 680, mb: 5 }}>
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 7, md: 10 } }}>
+        <Box
+          sx={{
+            maxWidth: 680,
+            mb: 5,
+            mx: { xs: 'auto', md: 0 },
+            textAlign: { xs: 'center', md: 'left' },
+          }}
+        >
           <Typography
             variant="overline"
             sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '0.08em' }}
@@ -537,11 +567,11 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
           bgcolor: isDark ? '#0B0E11' : '#FAFBFC',
         }}
       >
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr 1fr' },
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: '2fr 1fr 1fr 1fr' },
               gap: 4,
               mb: 4,
             }}

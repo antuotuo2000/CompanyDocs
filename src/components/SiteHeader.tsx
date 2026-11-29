@@ -252,10 +252,9 @@ export function SiteHeader({
             gap: { xs: 0.65, sm: 1 },
             borderBottom: '1px solid',
             borderColor: 'divider',
-            bgcolor: isDark
-              ? 'rgba(15, 18, 20, 0.9)'
-              : 'rgba(255, 255, 255, 0.9)',
-            backdropFilter: 'blur(10px)',
+            bgcolor: 'transparent',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
           }}
         >
           <Box

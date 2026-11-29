@@ -62,7 +62,7 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <SiteHeader variant="home" mode={mode} onToggleMode={onToggleMode} />
 
-      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 5, md: 7 } }}>
         <Typography
           variant="overline"
           sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '0.08em' }}
@@ -91,8 +91,8 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
           <Paper
             elevation={0}
             sx={{
+              height: 40,
               px: 1.75,
-              py: 0.85,
               minWidth: { xs: '100%', sm: 320 },
               borderRadius: '10px',
               border: '1px solid',
@@ -116,7 +116,7 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
             label={isEn ? '★ 13F Superinvestor Overlap Only' : '★ 仅看 13F 大师交集标的'}
             onClick={toggle13F}
             sx={{
-              height: 36,
+              height: 40,
               borderRadius: '10px',
               fontWeight: 700,
               bgcolor: only13F
@@ -189,7 +189,7 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
               }}
             >
               <Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1, mb: 0.75 }}>
                   <Typography
                     sx={{
                       fontFamily: '"IBM Plex Mono", monospace',
@@ -248,6 +248,11 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
                       onClick={() => navigate(`/docs/${d.id}/${c.ticker}`)}
                       sx={{
                         p: 1.15,
+                        minHeight: 58,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         borderRadius: '10px',
                         cursor: 'pointer',
                         textAlign: 'center',

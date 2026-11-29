@@ -73,7 +73,7 @@ export function DocsSidebar({
       component="nav"
       aria-label="详情页切换导航"
       sx={{
-        py: 2,
+        py: 3,
         px: 1.5,
         display: 'flex',
         flexDirection: 'column',

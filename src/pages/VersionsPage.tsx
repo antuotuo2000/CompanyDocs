@@ -40,11 +40,12 @@ export function VersionsPage({ mode, onToggleMode }: VersionsPageProps) {
         onToggleMode={onToggleMode}
       />
 
-      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 }, py: { xs: 5, md: 7 } }}>
+        <Box sx={{ maxWidth: 960 }}>
         <Button
           size="small"
           startIcon={<ArrowBackRoundedIcon />}
-          onClick={() => navigate(`/docs/business-model/${activeCompany.ticker}`)}
+          onClick={() => navigate(`/docs/products-services/${activeCompany.ticker}`)}
           sx={{ mb: 2, fontWeight: 700 }}
         >
           {isEn
@@ -64,15 +65,9 @@ export function VersionsPage({ mode, onToggleMode }: VersionsPageProps) {
             : `${activeCompany.name} (${activeCompany.ticker}) · 版本管理与发版记录`}
         </Typography>
         <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3.5, lineHeight: 1.75 }}>
-          {isEn ? (
-            <>
-              Each earnings release or strategic update is snapshotted under <code>vYYYYMMDDQ#</code> so you can trace historical thesis and valuation evolution.
-            </>
-          ) : (
-            <>
-              每次财报季或重大战略更新均按 <code>vYYYYMMDDQ#</code> 规范独立切出版本快照，便于回溯当时的研究判断与盈利预测演进。
-            </>
-          )}
+          {isEn
+            ? 'Browse every baseline dossier and topic release for this company across its five research dimensions.'
+            : '按公司五大分析维度记录基础分析档案与各专题更新版本，点击任意维度标签即可直达对应版本阅读页。'}
         </Typography>
 
         {/* Quick Switcher Across Tracked Companies */}
@@ -222,6 +217,7 @@ export function VersionsPage({ mode, onToggleMode }: VersionsPageProps) {
               </Paper>
             );
           })}
+        </Box>
         </Box>
       </Container>
     </Box>

@@ -63,7 +63,7 @@ export function AppleAllMenusSidebar({
       component="nav"
       aria-label={isEn ? `${activeCompany.enName} Research Navigation` : `${activeCompany.name}全维度研报导航`}
       sx={{
-        py: 2,
+        py: 3,
         px: 1.5,
         display: 'flex',
         flexDirection: 'column',

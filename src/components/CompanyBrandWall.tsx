@@ -207,16 +207,16 @@ export function CompanyBrandWall({ isDark }: { isDark: boolean }) {
   ];
 
   return (
-    <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 6, md: 8 } }}>
+    <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 }, pt: { xs: 4, md: 7 }, pb: { xs: 6, md: 8 } }}>
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(6, 1fr)' },
-          rowGap: { xs: 4.5, md: 3 },
+          rowGap: { xs: 4, md: 3 },
           columnGap: 2,
           alignItems: 'center',
           justifyItems: 'center',
-          mb: { xs: 4.5, md: 4 },
+          mb: { xs: 4, md: 4 },
         }}
       >
         {brands.map((b) => (
@@ -233,6 +233,10 @@ export function CompanyBrandWall({ isDark }: { isDark: boolean }) {
               }
             }}
             sx={{
+              minHeight: 44,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               cursor: 'pointer',
               opacity: 0.94,
               transition: 'transform 150ms ease, opacity 150ms ease',

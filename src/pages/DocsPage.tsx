@@ -383,14 +383,15 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
           component="aside"
           sx={{
             display: { xs: 'none', lg: 'block' },
-            width: 262,
+            width: 264,
             flexShrink: 0,
             position: 'sticky',
             top: 60,
             maxHeight: 'calc(100vh - 60px)',
             overflowY: 'auto',
-            py: 4,
-            pr: 3,
+            py: 3,
+            pl: 2,
+            pr: 2.5,
           }}
         >
           <Typography
