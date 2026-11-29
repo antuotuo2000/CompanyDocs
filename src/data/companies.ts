@@ -1,4 +1,5 @@
 import type { DimensionId } from './dimensions';
+import { EXTENDED_COMPANIES } from './extendedCompanies';
 
 export interface CompanyMetric {
   label: string;
@@ -392,6 +393,7 @@ export const COMPANIES: Company[] = [
     ],
     coveredDimensions: ['products-services', 'executives-board', 'business-model', 'corporate-culture'],
   },
+  ...EXTENDED_COMPANIES,
 ];
 
 export const SECTORS = Array.from(new Set(COMPANIES.map((c) => c.sector)));

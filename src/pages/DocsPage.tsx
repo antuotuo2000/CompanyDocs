@@ -75,17 +75,33 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
       : null;
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const lastReportSrcRef = useRef<string | null>(null);
   const initialIframeParamsRef = useRef<{ mode: 'light' | 'dark'; lang: 'zh' | 'en' }>({
     mode,
     lang,
   });
+  if (customReportSrc !== lastReportSrcRef.current) {
+    lastReportSrcRef.current = customReportSrc;
+    initialIframeParamsRef.current = { mode, lang };
+  }
   const latestSyncRef = useRef<{ mode: 'light' | 'dark'; lang: 'zh' | 'en' }>({ mode, lang });
   latestSyncRef.current = { mode, lang };
 
   const [reportActiveSec, setReportActiveSec] = useState<string>('sec-00');
-  const [reportSections, setReportSections] = useState<EmbeddedReportSection[]>(DEFAULT_APPLE_TOC);
-  const [reportHeight, setReportHeight] = useState<number>(2400);
+  const [reportSections, setReportSections] = useState<EmbeddedReportSection[]>(
+    customReportSrc?.includes('apple-12-products') ? DEFAULT_APPLE_TOC : [],
+  );
+  const [reportHeight, setReportHeight] = useState<number>(2200);
   const [reportSectionOffsets, setReportSectionOffsets] = useState<Array<{ id: string; top: number }>>([]);
+
+  useEffect(() => {
+    if (!customReportSrc) return;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    setReportSections(customReportSrc.includes('apple-12-products') ? DEFAULT_APPLE_TOC : []);
+    setReportSectionOffsets([]);
+    setReportActiveSec(customReportSrc.includes('apple-12-products') ? 'sec-00' : '');
+    setReportHeight(2200);
+  }, [customReportSrc]);
 
   useEffect(() => {
     if (!customReportSrc) return;
@@ -348,6 +364,7 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
               }}
             >
               <Box
+                key={customReportSrc}
                 component="iframe"
                 ref={iframeRef}
                 title={locVersion.displayVersion}

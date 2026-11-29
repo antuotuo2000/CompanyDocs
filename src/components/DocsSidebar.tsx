@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
+import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
@@ -14,6 +15,7 @@ import { getLiveArticleGroupsFor, useCmsSnapshot } from '../data/cmsStore';
 import type { CompanyVersion } from '../data/versions';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeNavGroups } from '../i18n/dataLocale';
+import { AppleAllMenusSidebar } from './AppleAllMenusSidebar';
 
 interface DocsSidebarProps {
   activeCompany: Company;
@@ -236,6 +238,16 @@ export function DocsSidebar({
           </Box>
         );
       })}
+
+      {/* Secondary Company-Wide 5-Dimension & Versions Menu */}
+      <Divider sx={{ my: 1.25 }} />
+      <AppleAllMenusSidebar
+        embedded
+        activeCompany={activeCompany}
+        activeDimensionId={activeDimensionId}
+        activeVersion={activeVersion}
+        onNavigate={onNavigate}
+      />
     </Box>
   );
 }

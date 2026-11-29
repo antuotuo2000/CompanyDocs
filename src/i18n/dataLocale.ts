@@ -4,6 +4,7 @@ import { getDimensionById } from '../data/dimensions';
 import type { CompanyVersion } from '../data/versions';
 import type { ArticleNavGroup, ResearchArticle } from '../data/articles';
 import type { Language } from './LanguageContext';
+import { EXTENDED_COMPANY_EN_DETAILS } from './extendedCompanyLocale';
 
 export const SECTOR_EN_MAP: Record<string, string> = {
   全部: 'All',
@@ -18,6 +19,16 @@ export const SECTOR_EN_MAP: Record<string, string> = {
   互联网与社交平台: 'Social Platforms & AI Ads',
   银行与金融服务: 'Financials & Compounders',
   航空航天与国防: 'Aerospace & Space Tech',
+  医疗健康: 'Healthcare & Biopharma',
+  人工智能与企业服务: 'AI Labs & Compute Cloud',
+  消费零售与品牌: 'Consumer Retail & Brands',
+  消费品与必选消费: 'Consumer Staples & Brands',
+  互联网基础设施: 'Internet Infrastructure',
+  数字金融与支付: 'Digital Finance & Payments',
+  知识产权授权: 'IP & Patent Licensing',
+  通信与网络设备: 'Networking & Optical Tech',
+  地产与建筑: 'Real Estate & Homebuilding',
+  投资机构与大师组合: '13F Superinvestor Portfolios',
 };
 
 const MASTER_EN_MAP: Record<string, string> = {
@@ -28,6 +39,8 @@ const MASTER_EN_MAP: Record<string, string> = {
   高瓴: 'Hillhouse',
   巴菲特: 'Warren Buffett',
   芒格: 'Charlie Munger',
+  '查理·芒格': 'Charlie Munger',
+  '13F 多家重仓': 'Multi-13F Consensus',
 };
 
 const COMPANY_EN_DETAILS: Record<
@@ -190,7 +203,8 @@ export function localizeCompany(company: Company, lang: Language) {
       highlights: company.highlights,
     };
   }
-  const enDetail = COMPANY_EN_DETAILS[company.ticker];
+  const enDetail =
+    COMPANY_EN_DETAILS[company.ticker] ?? EXTENDED_COMPANY_EN_DETAILS[company.ticker];
   return {
     displayName: company.enName,
     sector: localizeSector(company.sector, 'en'),
@@ -256,10 +270,20 @@ export function localizeVersion(version: CompanyVersion, lang: Language) {
     归档: 'Archived',
     基线版: 'Baseline',
     基础版: 'Baseline',
+    专题版: 'Special',
   };
   const versionMap: Record<string, string> = {
     基础分析: 'Basic Analysis',
     '苹果12 大产品与服务': 'Apple 12 Products & Services',
+    '史蒂夫·乔布斯专著': 'Steve Jobs Monograph',
+    商业模式深度拆解: 'Business Model Deep Dive',
+    未来十年战略图谱: '2026–2032 Strategy Blueprint',
+    企业文化深度研究: 'Corporate Culture Deep Dive',
+    组织操作系统图谱: 'Org OS Blueprint',
+    '2026Q3 财报': '2026Q3 Earnings',
+    未来七年战略图谱: '7-Year Strategy Blueprint',
+    '企业文化 2026Q3': 'Corporate Culture 2026Q3',
+    '组织操作系统 2026Q3': 'Org OS Blueprint 2026Q3',
   };
   const displayVersion = versionMap[version.version] ?? version.version;
   const fiscalPeriod =

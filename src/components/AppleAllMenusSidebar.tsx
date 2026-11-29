@@ -20,6 +20,7 @@ interface AppleAllMenusSidebarProps {
   activeDimensionId: DimensionId;
   activeVersion: CompanyVersion;
   onNavigate?: () => void;
+  embedded?: boolean;
 }
 
 export function AppleAllMenusSidebar({
@@ -27,6 +28,7 @@ export function AppleAllMenusSidebar({
   activeDimensionId,
   activeVersion,
   onNavigate,
+  embedded = false,
 }: AppleAllMenusSidebarProps) {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -60,11 +62,17 @@ export function AppleAllMenusSidebar({
 
   return (
     <Box
-      component="nav"
-      aria-label={isEn ? `${activeCompany.enName} Research Navigation` : `${activeCompany.name}全维度研报导航`}
+      component={embedded ? 'div' : 'nav'}
+      aria-label={
+        embedded
+          ? undefined
+          : isEn
+            ? `${activeCompany.enName} Research Navigation`
+            : `${activeCompany.name}全维度研报导航`
+      }
       sx={{
-        py: 3,
-        px: 1.5,
+        py: embedded ? 0.5 : 3,
+        px: embedded ? 0 : 1.5,
         display: 'flex',
         flexDirection: 'column',
         gap: 0.55,

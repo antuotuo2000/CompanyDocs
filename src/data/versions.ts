@@ -46,6 +46,81 @@ const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
       },
     },
     {
+      version: '史蒂夫·乔布斯专著',
+      ticker: 'AAPL',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '史蒂夫·乔布斯专著',
+      isLatest: false,
+      statusLabel: '最新',
+      changelog:
+        '发布《史蒂夫·乔布斯 Steve Jobs (1955–2011) 深度商业与产品战略研究报告》：全景复盘 2×2 产品矩阵、Whole Widget 四重护城河、NeXT/Pixar 三幕演进与管理遗产。',
+      updatedDimensions: ['executives-board'],
+      customHtmlReport: {
+        dimensionId: 'executives-board',
+        src: './reports/apple-steve-jobs.html',
+      },
+    },
+    {
+      version: '商业模式深度拆解',
+      ticker: 'AAPL',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '商业模式深度拆解',
+      isLatest: false,
+      statusLabel: '最新',
+      changelog:
+        '发布《苹果公司 Apple Inc. (AAPL) 商业模式架构深度拆解》：涵盖五阶价值链传导沙盘、服务利润池瀑布流、多设备棘轮单客 LTV、负营运资本与缩股复利推演器。',
+      updatedDimensions: ['business-model'],
+      customHtmlReport: {
+        dimensionId: 'business-model',
+        src: './reports/apple-business-model.html',
+      },
+    },
+    {
+      version: '未来十年战略图谱',
+      ticker: 'AAPL',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '未来十年战略图谱',
+      isLatest: false,
+      statusLabel: '专题版',
+      changelog:
+        '发布《苹果公司 2026–2032 未来战略与新增长曲线观测站》：推演特努斯新政与三阶时间窗、六大增长引擎深潜、反共识轻资产 AI、C1X/N1 全芯主权与 2030 七万亿市值期权组装器。',
+      updatedDimensions: ['business-model'],
+      customHtmlReport: {
+        dimensionId: 'business-model',
+        src: './reports/apple-future-horizon.html',
+      },
+    },
+    {
+      version: '企业文化深度研究',
+      ticker: 'AAPL',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '企业文化深度研究',
+      isLatest: false,
+      statusLabel: '最新',
+      changelog:
+        '发布《苹果公司 Apple Inc. (AAPL) 企业文化与组织架构深度研究报告》：系统拆解职能制架构、单一损益表、专家领导专家、DRI 机制、苹果大学及三代接班演进。',
+      updatedDimensions: ['corporate-culture'],
+      customHtmlReport: {
+        dimensionId: 'corporate-culture',
+        src: './reports/apple-culture-analysis.html',
+      },
+    },
+    {
+      version: '组织操作系统图谱',
+      ticker: 'AAPL',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '组织操作系统图谱',
+      isLatest: false,
+      statusLabel: '专题版',
+      changelog:
+        '发布《苹果企业文化与组织操作系统图谱：单一损益表、专家治企与三代传承》：交互式拆解单一 P&L 拓扑、四大文化基因罗盘、三代治理时间轴与组织熵增模拟器。',
+      updatedDimensions: ['corporate-culture'],
+      customHtmlReport: {
+        dimensionId: 'corporate-culture',
+        src: './reports/apple-org-os.html',
+      },
+    },
+    {
       version: '基础分析',
       ticker: 'AAPL',
       releaseDate: '2026-11-09',
@@ -72,12 +147,72 @@ const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
   ],
   MEITUAN: [
     {
+      version: '2026Q3 财报',
+      ticker: 'MEITUAN',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '2026Q3 财报',
+      isLatest: true,
+      statusLabel: '最新',
+      changelog:
+        '发布《美团 2026Q3 财报深度分析与商业观测站》：拆解营收 ¥1,156 亿（+21.6% YoY）、净利润 ¥20.7 亿扭亏为盈、核心本地商业经营利润 ¥57 亿、新业务减亏至 ¥13 亿及 LongCat-2.5 / Keeta 出海进展。',
+      updatedDimensions: ['financial-analysis'],
+      customHtmlReport: {
+        dimensionId: 'financial-analysis',
+        src: './reports/meituan-2026q3-financial.html',
+      },
+    },
+    {
+      version: '未来七年战略图谱',
+      ticker: 'MEITUAN',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '未来七年战略图谱',
+      isLatest: false,
+      statusLabel: '最新',
+      changelog:
+        '发布《美团 2026–2032 未来战略与新增长曲线观测站》：推演核心本地商业协同、不做“Token 工厂”的闭环 AI、小象超市全渠道、Keeta 出海盈利与 M-Drone 4L 低空物流六大增长引擎。',
+      updatedDimensions: ['business-model'],
+      customHtmlReport: {
+        dimensionId: 'business-model',
+        src: './reports/meituan-7yr-strategy.html',
+      },
+    },
+    {
+      version: '企业文化 2026Q3',
+      ticker: 'MEITUAN',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '企业文化 2026Q3',
+      isLatest: false,
+      statusLabel: '最新',
+      changelog:
+        '发布《美团企业文化与组织架构深度研究报告（2026Q3）》：围绕核心本地商业大一统、苦练基本功、高频打低频与三代战役演进复盘组织韧性。',
+      updatedDimensions: ['corporate-culture'],
+      customHtmlReport: {
+        dimensionId: 'corporate-culture',
+        src: './reports/meituan-culture-2026q3.html',
+      },
+    },
+    {
+      version: '组织操作系统 2026Q3',
+      ticker: 'MEITUAN',
+      releaseDate: '2026-11-29',
+      fiscalPeriod: '组织操作系统 2026Q3',
+      isLatest: false,
+      statusLabel: '专题版',
+      changelog:
+        '发布《美团企业文化与组织操作系统图谱（2026Q3）》：全景拆解大一统拓扑、四大文化基因罗盘、中国巨头组织基因光谱对比与补贴战抗压模拟器。',
+      updatedDimensions: ['corporate-culture'],
+      customHtmlReport: {
+        dimensionId: 'corporate-culture',
+        src: './reports/meituan-org-os-2026q3.html',
+      },
+    },
+    {
       version: '基础分析',
       ticker: 'MEITUAN',
       releaseDate: '2026-11-26',
       fiscalPeriod: '基础分析',
-      isLatest: true,
-      statusLabel: '最新',
+      isLatest: false,
+      statusLabel: '基础版',
       changelog:
         '完成美团五维基础分析档案：覆盖即时配送履约网络、核心本地商业利润率结构、组织研发密度与海外 Keeta 拓展追踪。',
       updatedDimensions: ALL_DIMS,

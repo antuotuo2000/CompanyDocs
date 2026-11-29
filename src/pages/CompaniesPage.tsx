@@ -127,6 +127,21 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
               color: only13F ? '#FFFFFF' : 'text.primary',
             }}
           />
+
+          <Typography
+            variant="caption"
+            sx={{
+              ml: { xs: 0, sm: 'auto' },
+              fontFamily: '"IBM Plex Mono", "PingFang SC", sans-serif',
+              fontWeight: 700,
+              color: 'text.secondary',
+              fontSize: '0.8rem',
+            }}
+          >
+            {isEn
+              ? `Showing ${filtered.length} / ${COMPANIES.length} companies`
+              : `当前显示 ${filtered.length} / ${COMPANIES.length} 家标的`}
+          </Typography>
         </Box>
 
         {/* Sector Filter Pills (Horizontal touch scroll on mobile, wrap on tablet+) */}
