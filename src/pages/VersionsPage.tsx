@@ -1,0 +1,212 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import Container from '@mui/material/Container';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import { useTheme } from '@mui/material/styles';
+import { useNavigate, useParams } from 'react-router-dom';
+import { SiteHeader } from '../components/SiteHeader';
+import { COMPANIES, getCompanyByTicker } from '../data/companies';
+import { DIMENSIONS } from '../data/dimensions';
+import { getLiveVersionsForCompany, useCmsSnapshot } from '../data/cmsStore';
+
+interface VersionsPageProps {
+  mode: 'light' | 'dark';
+  onToggleMode: () => void;
+}
+
+export function VersionsPage({ mode, onToggleMode }: VersionsPageProps) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const navigate = useNavigate();
+  const { ticker } = useParams();
+  const cmsSnap = useCmsSnapshot();
+  void cmsSnap;
+
+  const activeCompany = getCompanyByTicker(ticker);
+  const versions = getLiveVersionsForCompany(activeCompany.ticker);
+
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+      <SiteHeader
+        variant="home"
+        mode={mode}
+        onToggleMode={onToggleMode}
+      />
+
+      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+        <Button
+          size="small"
+          startIcon={<ArrowBackRoundedIcon />}
+          onClick={() => navigate(`/docs/business-model/${activeCompany.ticker}`)}
+          sx={{ mb: 2, fontWeight: 700 }}
+        >
+          返回 {activeCompany.name} 文档阅读页
+        </Button>
+
+        <Typography
+          variant="overline"
+          sx={{ display: 'block', color: 'primary.main', fontWeight: 800, letterSpacing: '0.08em' }}
+        >
+          RELEASE VERSION HISTORY
+        </Typography>
+        <Typography variant="h3" sx={{ fontSize: { xs: '1.75rem', md: '2.2rem' }, mt: 0.5, mb: 1.25 }}>
+          {activeCompany.name} ({activeCompany.ticker}) · 版本管理与发版记录
+        </Typography>
+        <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3.5, lineHeight: 1.75 }}>
+          每次财报季或重大战略更新均按 <code>vYYYYMMDDQ#</code> 规范独立切出版本快照，便于回溯当时的研究判断与盈利预测演进。
+        </Typography>
+
+        {/* Quick Switcher Across Tracked Companies */}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 4 }}>
+          {COMPANIES.slice(0, 12).map((c) => {
+            const selected = c.ticker === activeCompany.ticker;
+            return (
+              <Chip
+                key={c.ticker}
+                label={`${c.ticker} ${c.name}`}
+                size="small"
+                onClick={() => navigate(`/versions/${c.ticker}`)}
+                sx={{
+                  fontFamily: '"IBM Plex Mono", "PingFang SC", sans-serif',
+                  fontWeight: 700,
+                  borderRadius: '8px',
+                  bgcolor: selected
+                    ? '#007FFF'
+                    : isDark
+                      ? 'rgba(255,255,255,0.06)'
+                      : '#F3F6F9',
+                  color: selected ? '#FFFFFF' : 'text.primary',
+                }}
+              />
+            );
+          })}
+        </Box>
+
+        {/* Chronological Version Cards */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.25 }}>
+          {versions.map((ver) => {
+            const q = ver.isLatest ? '' : `?v=${encodeURIComponent(ver.version)}`;
+            return (
+              <Paper
+                key={ver.version}
+                elevation={0}
+                sx={{
+                  p: { xs: 2.25, sm: 3 },
+                  borderRadius: '14px',
+                  border: '1px solid',
+                  borderColor: ver.isLatest
+                    ? isDark
+                      ? '#3399FF'
+                      : '#99CCF3'
+                    : 'divider',
+                  bgcolor: ver.isLatest
+                    ? isDark
+                      ? 'rgba(0, 127, 255, 0.06)'
+                      : '#F8FBFF'
+                    : 'background.paper',
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1.5,
+                    mb: 1.5,
+                  }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+                    <Typography
+                      sx={{
+                        fontFamily: '"IBM Plex Mono", monospace',
+                        fontWeight: 800,
+                        fontSize: '1.12rem',
+                        color: ver.isLatest ? 'primary.main' : 'text.primary',
+                      }}
+                    >
+                      {ver.version}
+                    </Typography>
+                    <Chip
+                      label={ver.isLatest ? `最新 · ${ver.fiscalPeriod}` : ver.fiscalPeriod}
+                      size="small"
+                      sx={{
+                        height: 22,
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        bgcolor: ver.isLatest
+                          ? isDark
+                            ? 'rgba(4,120,87,0.22)'
+                            : '#ECFDF5'
+                          : isDark
+                            ? 'rgba(255,255,255,0.06)'
+                            : '#F3F6F9',
+                        color: ver.isLatest
+                          ? isDark
+                            ? '#6EE7B7'
+                            : '#047857'
+                          : 'text.secondary',
+                      }}
+                    />
+                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                      发布于 {ver.releaseDate}
+                    </Typography>
+                  </Box>
+
+                  <Button
+                    size="small"
+                    variant={ver.isLatest ? 'contained' : 'outlined'}
+                    endIcon={<ArrowForwardRoundedIcon />}
+                    onClick={() => navigate(`/docs/business-model/${activeCompany.ticker}${q}`)}
+                    sx={{ borderRadius: '8px', fontWeight: 700 }}
+                  >
+                    打开该版文档
+                  </Button>
+                </Box>
+
+                <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 2 }}>
+                  {ver.changelog}
+                </Typography>
+
+                {/* Jump directly to any of the 5 dimensions in this version */}
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
+                  <Typography variant="caption" sx={{ color: 'text.secondary', mr: 0.5 }}>
+                    涉及维度快照：
+                  </Typography>
+                  {DIMENSIONS.map((d) => {
+                    const updated = ver.updatedDimensions.includes(d.id);
+                    return (
+                      <Chip
+                        key={d.id}
+                        label={updated ? `${d.shortName} · 已更新` : d.shortName}
+                        size="small"
+                        onClick={() => navigate(`/docs/${d.id}/${activeCompany.ticker}${q}`)}
+                        sx={{
+                          height: 23,
+                          fontSize: '0.7rem',
+                          cursor: 'pointer',
+                          bgcolor: updated
+                            ? isDark
+                              ? 'rgba(0,127,255,0.16)'
+                              : '#EBF5FF'
+                            : isDark
+                              ? 'rgba(255,255,255,0.04)'
+                              : '#F3F6F9',
+                          color: updated ? 'primary.main' : 'text.secondary',
+                        }}
+                      />
+                    );
+                  })}
+                </Box>
+              </Paper>
+            );
+          })}
+        </Box>
+      </Container>
+    </Box>
+  );
+}
