@@ -962,6 +962,7 @@
  function getPalette() {
  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
  return {
+          borderStrong: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(194, 224, 255, 0.28)' : 'rgba(15, 25, 36, 0.22)',
  dark: dark,
  text: dark ? '#F3F6F9' : '#0F1924',
  sub: dark ? '#B2BAC2' : '#334155',
