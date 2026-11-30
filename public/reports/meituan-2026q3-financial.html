@@ -1064,6 +1064,7 @@
  function getPalette() {
  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
  return {
+          isDark: document.documentElement.getAttribute('data-theme') === 'dark',
  dark: dark,
  text: dark ? '#F3F6F9' : '#0F1924',
  sub: dark ? '#B2BAC2' : '#334155',

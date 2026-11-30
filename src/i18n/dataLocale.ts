@@ -6,6 +6,7 @@ import type { ArticleNavGroup, ResearchArticle } from '../data/articles';
 import type { Language } from './LanguageContext';
 import { EXTENDED_COMPANY_EN_DETAILS } from './extendedCompanyLocale';
 import { IMPORTED_VERSION_EN_MAP } from './importedVersionLocale';
+import { MASTER_ARCHIVE_EN_MAP } from './masterArchiveLocale';
 
 export const SECTOR_EN_MAP: Record<string, string> = {
   全部: 'All',
@@ -41,6 +42,8 @@ const MASTER_EN_MAP: Record<string, string> = {
   巴菲特: 'Warren Buffett',
   芒格: 'Charlie Munger',
   '查理·芒格': 'Charlie Munger',
+  '彼得·林奇': 'Peter Lynch',
+  格雷厄姆: 'Benjamin Graham',
   '13F 多家重仓': 'Multi-13F Consensus',
 };
 
@@ -275,6 +278,7 @@ export function localizeVersion(version: CompanyVersion, lang: Language) {
   };
   const versionMap: Record<string, string> = {
     ...IMPORTED_VERSION_EN_MAP,
+    ...MASTER_ARCHIVE_EN_MAP,
     基础分析: 'Basic Analysis',
     '苹果12 大产品与服务': 'Apple 12 Products & Services',
     '史蒂夫·乔布斯专著': 'Steve Jobs Monograph',

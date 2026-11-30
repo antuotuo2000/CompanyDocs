@@ -1,9 +1,9 @@
 import { STUDIO_ENABLED } from '../config';
 
 export type DimensionId =
+  | 'business-model'
   | 'products-services'
   | 'executives-board'
-  | 'business-model'
   | 'corporate-culture'
   | 'financial-analysis';
 
@@ -36,6 +36,32 @@ export interface ExtendedModule {
 }
 
 export const DIMENSIONS: AnalysisDimension[] = [
+  {
+    id: 'business-model',
+    name: '商业模式',
+    enName: 'Business Model',
+    shortName: '商业模式',
+    description: '增长飞轮、单位经济模型与竞争壁垒推演。',
+    enDescription: 'Growth flywheels, unit economics, value-chain positioning, and competitive moats.',
+    longDescription:
+      '解构企业赚钱的底层机器：从价值链卡位、双边网络效应、规模经济到现金转换周期，量化商业护城河的宽度与深度。',
+    enLongDescription:
+      'Deconstructing the underlying profit engine: value-chain power, network effects, economies of scale, and cash conversion cycles to quantify moat width and durability.',
+    accentColor: '#047857',
+    softBg: '#ECFDF5',
+    keyQuestions: [
+      '商业飞轮的启动引擎与正向增强回路是什么？',
+      '毛利率、履约成本与获客效率的长期趋势如何？',
+      '面对跨界竞争与技术范式转移，护城河是否稳固？',
+    ],
+    enKeyQuestions: [
+      'What drives the flywheel and its self-reinforcing feedback loops?',
+      'What are the long-term trends in gross margin, fulfillment cost, and CAC?',
+      'How durable is the moat against cross-industry rivals and tech shifts?',
+    ],
+    reportCount: 64,
+    iconKey: 'business',
+  },
   {
     id: 'products-services',
     name: '产品与服务',
@@ -87,32 +113,6 @@ export const DIMENSIONS: AnalysisDimension[] = [
     ],
     reportCount: 52,
     iconKey: 'executives',
-  },
-  {
-    id: 'business-model',
-    name: '商业模式',
-    enName: 'Business Model',
-    shortName: '商业模式',
-    description: '增长飞轮、单位经济模型与竞争壁垒推演。',
-    enDescription: 'Growth flywheels, unit economics, value-chain positioning, and competitive moats.',
-    longDescription:
-      '解构企业赚钱的底层机器：从价值链卡位、双边网络效应、规模经济到现金转换周期，量化商业护城河的宽度与深度。',
-    enLongDescription:
-      'Deconstructing the underlying profit engine: value-chain power, network effects, economies of scale, and cash conversion cycles to quantify moat width and durability.',
-    accentColor: '#047857',
-    softBg: '#ECFDF5',
-    keyQuestions: [
-      '商业飞轮的启动引擎与正向增强回路是什么？',
-      '毛利率、履约成本与获客效率的长期趋势如何？',
-      '面对跨界竞争与技术范式转移，护城河是否稳固？',
-    ],
-    enKeyQuestions: [
-      'What drives the flywheel and its self-reinforcing feedback loops?',
-      'What are the long-term trends in gross margin, fulfillment cost, and CAC?',
-      'How durable is the moat against cross-industry rivals and tech shifts?',
-    ],
-    reportCount: 64,
-    iconKey: 'business',
   },
   {
     id: 'corporate-culture',

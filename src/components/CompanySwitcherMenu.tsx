@@ -86,7 +86,17 @@ export function CompanySwitcherMenu({
       >
         <Box
           component="span"
-          sx={{ fontFamily: '"IBM Plex Mono", monospace', fontWeight: 600 }}
+          sx={{
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontWeight: 700,
+            fontSize: { xs: '0.72rem', sm: '0.75rem' },
+            px: 0.65,
+            py: 0.15,
+            borderRadius: '6px',
+            bgcolor: isDark ? 'rgba(0, 127, 255, 0.16)' : '#EBF5FF',
+            color: isDark ? '#66B2FF' : '#0072E5',
+            lineHeight: 1.35,
+          }}
         >
           {activeCompany.ticker}
         </Box>
@@ -94,8 +104,8 @@ export function CompanySwitcherMenu({
           component="span"
           sx={{
             ml: 0.5,
-            color: 'text.secondary',
-            fontWeight: 500,
+            color: 'text.primary',
+            fontWeight: 600,
             display: { xs: 'none', sm: 'inline' },
           }}
         >

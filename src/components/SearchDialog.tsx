@@ -165,9 +165,9 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
 
     const rows: FlatResultRow[] = [];
     const dims: DimensionId[] = [
+      'business-model',
       'products-services',
       'executives-board',
-      'business-model',
       'corporate-culture',
       'financial-analysis',
     ];

@@ -21,7 +21,7 @@ interface VersionSwitcherMenuProps {
   activeCompany: Company;
   activeDimensionId: DimensionId;
   activeArticleSlug?: string;
-  activeVersion: CompanyVersion;
+  activeVersion: CompanyVersion | null;
 }
 
 export function VersionSwitcherMenu({
@@ -57,6 +57,8 @@ export function VersionSwitcherMenu({
     navigate(`/versions/${activeCompany.ticker}`);
   };
 
+  const isLatestActive = !activeVersion || Boolean(activeVersion.isLatest);
+
   return (
     <>
       <ButtonBase
@@ -77,12 +79,12 @@ export function VersionSwitcherMenu({
           minWidth: 0,
           maxWidth: '100%',
           flexShrink: { xs: 1, md: 0 },
-          color: activeVersion.isLatest
+          color: isLatestActive
             ? 'text.primary'
             : isDark
               ? '#FBBF24'
               : '#B45309',
-          bgcolor: !activeVersion.isLatest
+          bgcolor: !isLatestActive
             ? isDark
               ? 'rgba(245, 158, 11, 0.14)'
               : '#FFFBEB'
@@ -92,14 +94,14 @@ export function VersionSwitcherMenu({
                 : '#F3F6F9'
               : 'transparent',
           border: '1px solid',
-          borderColor: !activeVersion.isLatest
+          borderColor: !isLatestActive
             ? isDark
               ? 'rgba(251, 191, 36, 0.35)'
               : '#FDE68A'
             : 'transparent',
           transition: 'all 140ms ease',
           '&:hover': {
-            bgcolor: !activeVersion.isLatest
+            bgcolor: !isLatestActive
               ? isDark
                 ? 'rgba(245, 158, 11, 0.22)'
                 : '#FEF3C7'
@@ -118,7 +120,11 @@ export function VersionSwitcherMenu({
             minWidth: 0,
           }}
         >
-          {localizeVersion(activeVersion, lang).displayVersion}
+          {activeVersion
+            ? localizeVersion(activeVersion, lang).displayVersion
+            : isEn
+              ? 'No reports'
+              : '暂无研报'}
         </Box>
         <ArrowDropDownRoundedIcon sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }} />
       </ButtonBase>
@@ -159,8 +165,15 @@ export function VersionSwitcherMenu({
         }}
       >
         <Box sx={{ p: 0.75 }}>
-          {versions.map((ver) => {
-            const isSelected = ver.version === activeVersion.version;
+          {versions.length === 0 ? (
+            <Typography
+              sx={{ px: 1.5, py: 1.25, fontSize: '0.8rem', color: 'text.secondary' }}
+            >
+              {isEn ? 'No reports in this dimension yet.' : '当前维度暂未收录专题研报。'}
+            </Typography>
+          ) : (
+            versions.map((ver) => {
+            const isSelected = ver.version === activeVersion?.version;
             return (
               <Box
                 key={ver.version}
@@ -244,7 +257,8 @@ export function VersionSwitcherMenu({
                 )}
               </Box>
             );
-          })}
+          })
+          )}
         </Box>
 
         <Divider />

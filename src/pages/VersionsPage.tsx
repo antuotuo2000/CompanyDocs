@@ -45,7 +45,7 @@ export function VersionsPage({ mode, onToggleMode }: VersionsPageProps) {
         <Button
           size="small"
           startIcon={<ArrowBackRoundedIcon />}
-          onClick={() => navigate(`/docs/products-services/${activeCompany.ticker}`)}
+          onClick={() => navigate(`/docs/business-model/${activeCompany.ticker}`)}
           sx={{ mb: 2, fontWeight: 700 }}
         >
           {isEn

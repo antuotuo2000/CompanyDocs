@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import UnfoldLessRoundedIcon from '@mui/icons-material/UnfoldLessRounded';
+import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import type { Company } from '../data/companies';
@@ -18,7 +21,7 @@ import { localizeCompany, localizeVersion } from '../i18n/dataLocale';
 interface AppleAllMenusSidebarProps {
   activeCompany: Company;
   activeDimensionId: DimensionId;
-  activeVersion: CompanyVersion;
+  activeVersion: CompanyVersion | null;
   onNavigate?: () => void;
   embedded?: boolean;
 }
@@ -39,10 +42,14 @@ export function AppleAllMenusSidebar({
 
   const locCompany = localizeCompany(activeCompany, lang);
 
-  // Only the active dimension is expanded by default; other menus start collapsed
-  const [openDims, setOpenDims] = useState<Record<string, boolean>>(() => ({
-    [activeDimensionId]: true,
-  }));
+  const buildAllOpenState = () =>
+    DIMENSIONS.reduce<Record<string, boolean>>((acc, d) => {
+      acc[d.id] = true;
+      return acc;
+    }, {});
+
+  // All 5 dimensions expanded by default, with a one-click Expand All / Collapse All toggle
+  const [openDims, setOpenDims] = useState<Record<string, boolean>>(buildAllOpenState);
 
   useEffect(() => {
     setOpenDims((prev) => ({
@@ -50,6 +57,21 @@ export function AppleAllMenusSidebar({
       [activeDimensionId]: true,
     }));
   }, [activeDimensionId]);
+
+  const allExpanded = DIMENSIONS.every((d) => Boolean(openDims[d.id]));
+
+  const toggleAllDims = () => {
+    if (allExpanded) {
+      setOpenDims(
+        DIMENSIONS.reduce<Record<string, boolean>>((acc, d) => {
+          acc[d.id] = false;
+          return acc;
+        }, {}),
+      );
+    } else {
+      setOpenDims(buildAllOpenState());
+    }
+  };
 
   const toggleDim = (dimId: string) => {
     setOpenDims((prev) => ({ ...prev, [dimId]: !prev[dimId] }));
@@ -78,19 +100,70 @@ export function AppleAllMenusSidebar({
         gap: 0.55,
       }}
     >
-      {/* Company Context Heading: AAPL · 苹果 */}
-      <Box sx={{ px: 1, pb: 0.5 }}>
+      {/* Company Context Heading + Expand All / Collapse All Toggle */}
+      <Box
+        sx={{
+          px: 1,
+          pb: 0.5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
         <Typography
+          noWrap
           sx={{
             fontFamily: '"IBM Plex Mono", monospace',
             fontSize: '0.72rem',
             fontWeight: 800,
             letterSpacing: '0.06em',
             color: 'primary.main',
+            minWidth: 0,
           }}
         >
           {activeCompany.ticker} · {locCompany.displayName}
         </Typography>
+        <ButtonBase
+          onClick={toggleAllDims}
+          aria-pressed={allExpanded}
+          sx={{
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.35,
+            px: 0.75,
+            py: 0.25,
+            borderRadius: '6px',
+            fontSize: '0.68rem',
+            fontWeight: 600,
+            color: 'text.secondary',
+            bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F3F6F9',
+            border: '1px solid',
+            borderColor: 'divider',
+            transition: 'all 140ms ease',
+            '&:hover': {
+              color: 'primary.main',
+              borderColor: isDark ? 'rgba(102,178,255,0.4)' : '#99CCF3',
+              bgcolor: isDark ? 'rgba(0,127,255,0.12)' : '#EBF5FF',
+            },
+          }}
+        >
+          {allExpanded ? (
+            <UnfoldLessRoundedIcon sx={{ fontSize: 13 }} />
+          ) : (
+            <UnfoldMoreRoundedIcon sx={{ fontSize: 13 }} />
+          )}
+          <span>
+            {allExpanded
+              ? isEn
+                ? 'Collapse'
+                : '全部收起'
+              : isEn
+                ? 'Expand all'
+                : '全部展开'}
+          </span>
+        </ButtonBase>
       </Box>
 
       {/* All 5 Dimensions with their own independent Versions & Latest badge */}
@@ -121,10 +194,13 @@ export function AppleAllMenusSidebar({
               )}
               <Typography
                 variant="subtitle2"
+                noWrap
+                title={isEn ? dim.enName : dim.name}
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.86rem',
                   color: 'text.primary',
+                  minWidth: 0,
                 }}
               >
                 {isEn ? dim.enName : dim.name}
@@ -144,10 +220,24 @@ export function AppleAllMenusSidebar({
                   gap: 0.25,
                 }}
               >
-                {dimVersions.map((ver) => {
+                {dimVersions.length === 0 ? (
+                  <Typography
+                    sx={{
+                      pl: 1.75,
+                      pr: 1.15,
+                      py: 0.6,
+                      fontSize: '0.78rem',
+                      color: 'text.disabled',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    {isEn ? 'No reports yet' : '暂无专题研报'}
+                  </Typography>
+                ) : (
+                  dimVersions.map((ver) => {
                   const locVer = localizeVersion(ver, lang);
                   const selected =
-                    dim.id === activeDimensionId && ver.version === activeVersion.version;
+                    dim.id === activeDimensionId && ver.version === activeVersion?.version;
                   const targetUrl = ver.isLatest
                     ? `/docs/${dim.id}/${activeCompany.ticker}`
                     : `/docs/${dim.id}/${activeCompany.ticker}/overview?v=${encodeURIComponent(ver.version)}`;
@@ -199,7 +289,14 @@ export function AppleAllMenusSidebar({
                     >
                       <Typography
                         component="span"
+                        noWrap
+                        title={locVer.displayVersion}
                         sx={{
+                          flex: 1,
+                          minWidth: 0,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                           fontSize: '0.84rem',
                           fontWeight: 'inherit',
                           color: 'inherit',
@@ -213,6 +310,7 @@ export function AppleAllMenusSidebar({
                           label={isEn ? 'NEW' : '最新'}
                           size="small"
                           sx={{
+                            flexShrink: 0,
                             height: 18,
                             fontSize: '0.62rem',
                             fontWeight: 700,
@@ -227,7 +325,8 @@ export function AppleAllMenusSidebar({
                       )}
                     </Box>
                   );
-                })}
+                })
+                )}
               </Box>
             </Collapse>
           </Box>

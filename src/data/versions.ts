@@ -1,6 +1,7 @@
 import { COMPANIES } from './companies';
 import type { DimensionId } from './dimensions';
 import { IMPORTED_CURATED_VERSIONS } from './importedVersions';
+import { MASTER_ARCHIVE_VERSIONS } from './masterArchiveVersions';
 
 export interface CompanyVersion {
   version: string; // e.g. "基础分析"
@@ -21,13 +22,8 @@ export interface CompanyVersion {
   };
 }
 
-const ALL_DIMS: DimensionId[] = [
-  'products-services',
-  'executives-board',
-  'business-model',
-  'corporate-culture',
-  'financial-analysis',
-];
+// 基础分析 is kept ONLY under 商业模式 (business-model); all other 4 dimensions show only dedicated reports
+const BASIC_ANALYSIS_DIMS: DimensionId[] = ['business-model'];
 
 const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
   AAPL: [
@@ -130,7 +126,7 @@ const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
       statusLabel: '基础版',
       changelog:
         '完成苹果五维基础分析档案：覆盖核心软硬件产品矩阵、服务业务 76.2% 毛利率拆解、管理层资本配置纪律与长期复利护城河评估。',
-      updatedDimensions: ALL_DIMS,
+      updatedDimensions: BASIC_ANALYSIS_DIMS,
     },
   ],
   PDD: [
@@ -143,7 +139,7 @@ const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
       statusLabel: '最新',
       changelog:
         '完成拼多多五维基础分析档案：覆盖主站供应链直连效率、Temu 全球化模型、扁平化组织人效与财务现金储备评估。',
-      updatedDimensions: ALL_DIMS,
+      updatedDimensions: BASIC_ANALYSIS_DIMS,
     },
   ],
   MEITUAN: [
@@ -216,7 +212,7 @@ const CURATED_VERSIONS: Record<string, CompanyVersion[]> = {
       statusLabel: '基础版',
       changelog:
         '完成美团五维基础分析档案：覆盖即时配送履约网络、核心本地商业利润率结构、组织研发密度与海外 Keeta 拓展追踪。',
-      updatedDimensions: ALL_DIMS,
+      updatedDimensions: BASIC_ANALYSIS_DIMS,
     },
   ],
 };
@@ -231,7 +227,7 @@ function buildDefaultVersionsFor(ticker: string, latestDate: string): CompanyVer
       isLatest: true,
       statusLabel: '最新',
       changelog: '完成该公司五大标准化维度基础分析档案，涵盖产品服务、高管治理、商业模式、企业文化与财报质量评估。',
-      updatedDimensions: ALL_DIMS,
+      updatedDimensions: BASIC_ANALYSIS_DIMS,
     },
   ];
 }
@@ -239,9 +235,12 @@ function buildDefaultVersionsFor(ticker: string, latestDate: string): CompanyVer
 export function getVersionsForCompany(ticker?: string): CompanyVersion[] {
   const upper = (ticker ?? 'AAPL').toUpperCase();
   const curated = CURATED_VERSIONS[upper];
-  const imported = IMPORTED_CURATED_VERSIONS[upper];
+  const imported = [
+    ...(IMPORTED_CURATED_VERSIONS[upper] ?? []),
+    ...(MASTER_ARCHIVE_VERSIONS[upper] ?? []),
+  ];
 
-  if (curated && imported && imported.length > 0) {
+  if (curated && imported.length > 0) {
     // Keep hand-curated reports first, append imported reports that don't duplicate existing (dimension + version), then keep 基础分析 last
     const baseEntries = curated.filter((v) => !v.customHtmlReport);
     const curatedReports = curated.filter((v) => Boolean(v.customHtmlReport));
@@ -266,7 +265,7 @@ export function getVersionsForCompany(ticker?: string): CompanyVersion[] {
   const company = COMPANIES.find((c) => c.ticker === upper) ?? COMPANIES[0];
   const baseList = buildDefaultVersionsFor(company.ticker, company.updatedAt);
 
-  if (imported && imported.length > 0) {
+  if (imported.length > 0) {
     const merged = [
       ...imported,
       {
@@ -300,17 +299,18 @@ export function getVersionsForCompanyDimension(
   const all = getVersionsForCompany(ticker);
   if (!dimensionId) return all;
   const scoped = all.filter((v) => v.updatedDimensions.includes(dimensionId));
-  return normalizeDimensionVersions(scoped.length > 0 ? scoped : all);
+  return normalizeDimensionVersions(scoped);
 }
 
 export function resolveCompanyVersion(
   ticker?: string,
   versionParam?: string | null,
   dimensionId?: DimensionId,
-): CompanyVersion {
+): CompanyVersion | null {
   const list = dimensionId
     ? getVersionsForCompanyDimension(ticker, dimensionId)
     : getVersionsForCompany(ticker);
+  if (list.length === 0) return null;
   if (!versionParam) return list[0];
   return list.find((v) => v.version === versionParam) ?? list[0];
 }

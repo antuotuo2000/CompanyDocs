@@ -207,17 +207,18 @@ export function getLiveVersionsForCompanyDimension(
   const all = getLiveVersionsForCompany(ticker);
   if (!dimensionId) return all;
   const scoped = all.filter((v) => v.updatedDimensions.includes(dimensionId));
-  return normalizeDimensionVersions(scoped.length > 0 ? scoped : all);
+  return normalizeDimensionVersions(scoped);
 }
 
 export function resolveLiveCompanyVersion(
   ticker?: string,
   versionParam?: string | null,
   dimensionId?: DimensionId,
-): CompanyVersion {
+): CompanyVersion | null {
   const list = dimensionId
     ? getLiveVersionsForCompanyDimension(ticker, dimensionId)
     : getLiveVersionsForCompany(ticker);
+  if (list.length === 0) return null;
   if (!versionParam) return list[0];
   return list.find((v) => v.version === versionParam) ?? list[0];
 }

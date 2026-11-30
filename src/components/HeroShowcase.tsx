@@ -285,8 +285,8 @@ function MoatPentagonSvg({
   const cy = 68;
   const maxR = 46;
   const labels = isEn
-    ? ['Prod', 'Exec', 'Moat', 'Cult', 'Fin']
-    : ['产品', '高管', '模式', '文化', '财报'];
+    ? ['Moat', 'Prod', 'Exec', 'Cult', 'Fin']
+    : ['模式', '产品', '高管', '文化', '财报'];
 
   const pointAt = (idx: number, radius: number) => {
     const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
@@ -658,8 +658,8 @@ export function HeroShowcase() {
             }}
           >
             {(isEn
-              ? (['Prod', 'Exec', 'Moat', 'Cult', 'Fin'] as const)
-              : (['产品', '高管', '模式', '文化', '财报'] as const)
+              ? (['Moat', 'Prod', 'Exec', 'Cult', 'Fin'] as const)
+              : (['模式', '产品', '高管', '文化', '财报'] as const)
             ).map((shortLabel, idx) => {
               const dim = DIMENSIONS[idx];
               const pal = DIMENSION_PALETTES[dim.id];

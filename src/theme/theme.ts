@@ -50,37 +50,38 @@ export function createAppTheme(mode: PaletteMode) {
     },
     typography: {
       fontFamily: [
-        '"Inter"',
+        '-apple-system',
+        'BlinkMacSystemFont',
+        '"SF Pro Text"',
         '"PingFang SC"',
         '"Hiragino Sans GB"',
         '"Microsoft YaHei"',
-        '-apple-system',
-        'BlinkMacSystemFont',
+        '"Segoe UI"',
         'sans-serif',
       ].join(','),
       h1: {
-        fontFamily: '"Plus Jakarta Sans", "Inter", "PingFang SC", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
         fontWeight: 800,
         letterSpacing: '-0.025em',
         lineHeight: 1.12,
       },
       h2: {
-        fontFamily: '"Plus Jakarta Sans", "Inter", "PingFang SC", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
         fontWeight: 700,
         letterSpacing: '-0.02em',
         lineHeight: 1.2,
       },
       h3: {
-        fontFamily: '"Plus Jakarta Sans", "Inter", "PingFang SC", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
         fontWeight: 700,
         letterSpacing: '-0.015em',
       },
       h4: {
-        fontFamily: '"Plus Jakarta Sans", "Inter", "PingFang SC", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
         fontWeight: 700,
       },
       h5: {
-        fontFamily: '"Plus Jakarta Sans", "Inter", "PingFang SC", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
         fontWeight: 700,
       },
       h6: {

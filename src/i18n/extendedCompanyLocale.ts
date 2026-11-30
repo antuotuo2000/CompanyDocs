@@ -2,6 +2,36 @@ export const EXTENDED_COMPANY_EN_DETAILS: Record<
   string,
   { tagline: string; overview: string }
 > = {
+  MUSK: {
+    tagline: 'First-principles engineer behind SpaceX reusable rockets, Tesla 5-step manufacturing, and multi-planetary vision',
+    overview:
+      'Elon Musk applies physics first-principles thinking across aerospace, EVs, and sustainable energy, codifying the 5-step manufacturing algorithm (question requirements, delete, simplify, accelerate, automate) and radical vertical integration.',
+  },
+  JOBS: {
+    tagline: 'Architect at the intersection of technology and liberal arts: relentless focus, craft, and end-to-end integration',
+    overview:
+      'Steve Jobs reshaped personal computing, music, smartphones, and animation through "design is how it works," saying no to a thousand good ideas, A-player teams, self-cannibalizing innovation, and iconic keynote storytelling.',
+  },
+  LYNCH: {
+    tagline: '29.2% 13-year Magellan Fund legend and pioneer of GARP & ten-bagger scuttlebutt research',
+    overview:
+      'Peter Lynch compounded Fidelity Magellan at 29.2% annually (1977–1990), championing "invest in what you know," six stock categories, PEG valuation discipline, and relentless grassroots channel research.',
+  },
+  BUFFETT: {
+    tagline: 'Oracle of Omaha: six-decade economic moat compounder, insurance float, and capital allocator',
+    overview:
+      'Warren Buffett synthesized Graham’s margin of safety with Fisher and Munger’s focus on wide-moat franchises, compounding Berkshire Hathaway for over sixty years through circle-of-competence discipline.',
+  },
+  GRAHAM: {
+    tagline: 'Father of value investing and architect of Margin of Safety and Mr. Market',
+    overview:
+      'Author of Security Analysis and The Intelligent Investor, Benjamin Graham established the enduring foundations of equity ownership mindset, Mr. Market psychology, intrinsic value, and deep margin of safety.',
+  },
+  MUNGER: {
+    tagline: 'Architect of the Latticework of Mental Models, inversion thinking, and concentrated patience',
+    overview:
+      'Charlie Munger evolved Berkshire from cigar butts to wonderful businesses at fair prices, uniting multidisciplinary mental models, human misjudgment psychology, and landmark bets on See’s, Costco, and BYD.',
+  },
   MOUTAI: {
     tagline: 'Irreplaceable Chishui River terroir monopoly and 91%+ gross margin cash compounder',
     overview:

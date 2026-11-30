@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Collapse from '@mui/material/Collapse';
@@ -16,24 +16,45 @@ import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
+import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined';
+import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
 import { useTheme } from '@mui/material/styles';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
-import { DimensionMegaMenu } from './DimensionMegaMenu';
-import { CompanySwitcherMenu } from './CompanySwitcherMenu';
-import { VersionSwitcherMenu } from './VersionSwitcherMenu';
-import { SearchDialog } from './SearchDialog';
 import type { Company } from '../data/companies';
 import { DIMENSIONS, getDimensionById, type DimensionId } from '../data/dimensions';
 import type { CompanyVersion } from '../data/versions';
 import { STUDIO_ENABLED } from '../config';
 import { useLanguage } from '../i18n/LanguageContext';
 
+const DimensionMegaMenu = lazy(() =>
+  import('./DimensionMegaMenu').then((m) => ({ default: m.DimensionMegaMenu })),
+);
+const CompanySwitcherMenu = lazy(() =>
+  import('./CompanySwitcherMenu').then((m) => ({ default: m.CompanySwitcherMenu })),
+);
+const VersionSwitcherMenu = lazy(() =>
+  import('./VersionSwitcherMenu').then((m) => ({ default: m.VersionSwitcherMenu })),
+);
+const SearchDialog = lazy(() =>
+  import('./SearchDialog').then((m) => ({ default: m.SearchDialog })),
+);
+
+const prefetchSearch = () => {
+  void import('./SearchDialog');
+};
+const prefetchDocs = () => {
+  void import('../pages/DocsPage');
+};
+const prefetchCompanies = () => {
+  void import('../pages/CompaniesPage');
+};
+
 interface DocsContextSelectorsProps {
   activeDimensionId: DimensionId;
   activeCompany: Company;
   activeArticleSlug?: string;
-  activeVersion: CompanyVersion;
+  activeVersion: CompanyVersion | null;
   compact?: boolean;
   hideVersion?: boolean;
 }
@@ -52,17 +73,47 @@ export function DocsContextSelectors({
   const activeDim = getDimensionById(activeDimensionId);
   const { isEn } = useLanguage();
 
+  const slashSep = !compact ? (
+    <Typography
+      component="span"
+      aria-hidden="true"
+      sx={{
+        color: isDark ? 'rgba(194,224,255,0.22)' : '#CBD5E1',
+        fontSize: '1.05rem',
+        fontWeight: 300,
+        lineHeight: 1,
+        userSelect: 'none',
+        mx: 0.15,
+        flexShrink: 0,
+      }}
+    >
+      /
+    </Typography>
+  ) : null;
+
   return (
     <>
       <Box
         sx={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: compact ? 0.35 : 0.75,
+          gap: compact ? 0.35 : 0.45,
           minWidth: 0,
         }}
       >
-        {/* Selector 1: 5 Analysis Dimensions (Unified text.primary color & flat unselected trigger) */}
+        {slashSep}
+
+        {/* Level 1: Company Switcher (Root Context: [AAPL] 苹果 ▾) */}
+        <Suspense fallback={null}>
+          <CompanySwitcherMenu
+            activeCompany={activeCompany}
+            activeDimensionId={activeDim.id}
+          />
+        </Suspense>
+
+        {slashSep}
+
+        {/* Level 2: Dimension Switcher */}
         <ButtonBase
           onClick={(e) => setMegaAnchor(e.currentTarget)}
           aria-haspopup="menu"
@@ -71,7 +122,7 @@ export function DocsContextSelectors({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 0.2,
-            px: compact ? 0.85 : 1.1,
+            px: compact ? 0.85 : 1.05,
             py: 0.5,
             borderRadius: '8px',
             fontSize: compact ? '0.78rem' : '0.84rem',
@@ -94,31 +145,47 @@ export function DocsContextSelectors({
           <ArrowDropDownRoundedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
         </ButtonBase>
 
-        {/* Selector 2: Company Switcher */}
-        <CompanySwitcherMenu
-          activeCompany={activeCompany}
-          activeDimensionId={activeDim.id}
-        />
-
-        {/* Selector 3: Version Switcher */}
+        {/* Level 3: Version / Report Pill */}
         {!hideVersion && (
-          <VersionSwitcherMenu
-            activeCompany={activeCompany}
-            activeDimensionId={activeDim.id}
-            activeArticleSlug={activeArticleSlug}
-            activeVersion={activeVersion}
-          />
+          <>
+            {slashSep}
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                maxWidth: { md: 190, lg: 250 },
+                minWidth: 0,
+                borderRadius: '9px',
+                border: '1px solid',
+                borderColor: isDark ? 'rgba(194,224,255,0.14)' : '#E5EAF2',
+                bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#F8FAFC',
+              }}
+            >
+              <Suspense fallback={null}>
+                <VersionSwitcherMenu
+                  activeCompany={activeCompany}
+                  activeDimensionId={activeDim.id}
+                  activeArticleSlug={activeArticleSlug}
+                  activeVersion={activeVersion}
+                />
+              </Suspense>
+            </Box>
+          </>
         )}
       </Box>
 
-      <DimensionMegaMenu
-        anchorEl={megaAnchor}
-        open={Boolean(megaAnchor)}
-        onClose={() => setMegaAnchor(null)}
-        activeDimensionId={activeDim.id}
-        activeTicker={activeCompany.ticker}
-        versionQuery=""
-      />
+      {megaAnchor && (
+        <Suspense fallback={null}>
+          <DimensionMegaMenu
+            anchorEl={megaAnchor}
+            open={Boolean(megaAnchor)}
+            onClose={() => setMegaAnchor(null)}
+            activeDimensionId={activeDim.id}
+            activeTicker={activeCompany.ticker}
+            versionQuery=""
+          />
+        </Suspense>
+      )}
     </>
   );
 }
@@ -130,8 +197,10 @@ interface SiteHeaderProps {
   activeDimensionId?: DimensionId;
   activeCompany?: Company;
   activeArticleSlug?: string;
-  activeVersion?: CompanyVersion;
+  activeVersion?: CompanyVersion | null;
   onToggleMobileDrawer?: () => void;
+  desktopSidebarsOpen?: boolean;
+  onToggleDesktopSidebars?: () => void;
 }
 
 export function SiteHeader({
@@ -143,6 +212,8 @@ export function SiteHeader({
   activeArticleSlug,
   activeVersion,
   onToggleMobileDrawer,
+  desktopSidebarsOpen = true,
+  onToggleDesktopSidebars,
 }: SiteHeaderProps) {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -151,6 +222,12 @@ export function SiteHeader({
 
   const [megaAnchor, setMegaAnchor] = useState<HTMLElement | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
+
+  const openSearch = () => {
+    setSearchMounted(true);
+    setSearchOpen(true);
+  };
 
   // Homepage mobile top-down dropdown panel state (distinct from Detail page's left drawer!)
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
@@ -162,6 +239,7 @@ export function SiteHeader({
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setSearchMounted(true);
         setSearchOpen((prev) => !prev);
       }
     };
@@ -171,7 +249,9 @@ export function SiteHeader({
 
   const searchTrigger = (
     <ButtonBase
-      onClick={() => setSearchOpen(true)}
+      onClick={openSearch}
+      onMouseEnter={prefetchSearch}
+      onFocus={prefetchSearch}
       aria-label="搜索公司与研报"
       sx={{
         display: 'flex',
@@ -286,6 +366,59 @@ export function SiteHeader({
               </IconButton>
             )}
 
+            {/* Desktop (md+): Toggle Left & Right Sidebars */}
+            {onToggleDesktopSidebars && (
+              <Tooltip
+                title={
+                  desktopSidebarsOpen
+                    ? isEn
+                      ? 'Hide sidebars'
+                      : '收起左右菜单'
+                    : isEn
+                      ? 'Show sidebars'
+                      : '展开左右菜单'
+                }
+              >
+                <IconButton
+                  onClick={onToggleDesktopSidebars}
+                  size="small"
+                  aria-label={desktopSidebarsOpen ? '收起左右菜单' : '展开左右菜单'}
+                  aria-pressed={!desktopSidebarsOpen}
+                  sx={{
+                    display: { xs: 'none', md: 'inline-flex' },
+                    width: 34,
+                    height: 34,
+                    flexShrink: 0,
+                    borderRadius: '10px',
+                    border: '1px solid',
+                    borderColor: !desktopSidebarsOpen
+                      ? 'primary.main'
+                      : isDark
+                        ? 'rgba(194,224,255,0.16)'
+                        : '#DAE2ED',
+                    bgcolor: !desktopSidebarsOpen
+                      ? isDark
+                        ? 'rgba(0, 127, 255, 0.16)'
+                        : '#EBF5FF'
+                      : 'transparent',
+                    color: !desktopSidebarsOpen ? 'primary.main' : 'text.secondary',
+                    transition: 'all 160ms ease',
+                    '&:hover': {
+                      borderColor: isDark ? '#3399FF' : '#99CCF3',
+                      color: 'primary.main',
+                      bgcolor: isDark ? 'rgba(0, 127, 255, 0.12)' : '#F0F7FF',
+                    },
+                  }}
+                >
+                  {desktopSidebarsOpen ? (
+                    <ViewSidebarOutlinedIcon sx={{ fontSize: 18 }} />
+                  ) : (
+                    <ViewSidebarRoundedIcon sx={{ fontSize: 18 }} />
+                  )}
+                </IconButton>
+              </Tooltip>
+            )}
+
             {/* Logo Icon ONLY */}
             <Box
               component={RouterLink}
@@ -303,7 +436,7 @@ export function SiteHeader({
             </Box>
 
             {/* Mobile (< md): Show ONLY Version Switcher directly on the top navbar */}
-            {activeCompany && activeVersion && (
+            {activeCompany && (
               <Box
                 sx={{
                   display: { xs: 'inline-flex', md: 'none' },
@@ -312,30 +445,32 @@ export function SiteHeader({
                   maxWidth: '100%',
                 }}
               >
-                <VersionSwitcherMenu
-                  activeCompany={activeCompany}
-                  activeDimensionId={activeDim.id}
-                  activeArticleSlug={activeArticleSlug}
-                  activeVersion={activeVersion}
-                />
+                <Suspense fallback={null}>
+                  <VersionSwitcherMenu
+                    activeCompany={activeCompany}
+                    activeDimensionId={activeDim.id}
+                    activeArticleSlug={activeArticleSlug}
+                    activeVersion={activeVersion ?? null}
+                  />
+                </Suspense>
               </Box>
             )}
 
-            {/* Desktop (md+): inline 3 context selectors */}
-            {activeCompany && activeVersion && (
-              <Box sx={{ display: { xs: 'none', md: 'inline-flex' }, alignItems: 'center' }}>
+            {/* Desktop (md+): Vercel / Linear-style Hierarchical Breadcrumb (/ Company / Dimension / Report) */}
+            {activeCompany && (
+              <Box sx={{ display: { xs: 'none', md: 'inline-flex' }, alignItems: 'center', minWidth: 0 }}>
                 <DocsContextSelectors
                   activeDimensionId={activeDim.id}
                   activeCompany={activeCompany}
                   activeArticleSlug={activeArticleSlug}
-                  activeVersion={activeVersion}
+                  activeVersion={activeVersion ?? null}
                 />
               </Box>
             )}
           </Box>
 
           {/* Right: Search + Language Switcher + Theme */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, flexShrink: 0 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.65, flexShrink: 0 }}>
             {searchTrigger}
 
             <Tooltip title={isEn ? '切换为中文 (Chinese)' : 'Switch to English (英文)'}>
@@ -389,7 +524,11 @@ export function SiteHeader({
           </Box>
         </Box>
 
-        <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+        {searchMounted && (
+          <Suspense fallback={null}>
+            <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -398,7 +537,7 @@ export function SiteHeader({
   // Mobile (< md): Left has [Logo] ONLY; Right has [Search] + [GitHub] + [Theme] + [Hamburger =/× on FAR RIGHT],
   // opening a full-width TOP-DOWN dropdown panel beneath the sticky header!
   const navLinks = [
-    { label: isEn ? 'Docs' : '公司文档', to: '/docs/products-services/AAPL' },
+    { label: isEn ? 'Docs' : '公司文档', to: '/docs/business-model/AAPL' },
     { label: isEn ? 'Companies' : '全部标的', to: '/companies' },
     { label: isEn ? '13F Masters' : '13F 大师', to: '/companies?filter=13f' },
     ...(STUDIO_ENABLED ? [{ label: isEn ? 'Studio' : '内容后台', to: '/studio' }] : []),
@@ -494,6 +633,13 @@ export function SiteHeader({
                 <ButtonBase
                   key={nav.label}
                   onClick={() => handleNavClick(nav.to)}
+                  onMouseEnter={
+                    nav.to.startsWith('/docs')
+                      ? prefetchDocs
+                      : nav.to.startsWith('/companies')
+                        ? prefetchCompanies
+                        : undefined
+                  }
                   sx={{
                     px: 1.35,
                     py: 0.75,
@@ -666,6 +812,13 @@ export function SiteHeader({
                 <ButtonBase
                   key={nav.label}
                   onClick={() => handleNavClick(nav.to)}
+                  onMouseEnter={
+                    nav.to.startsWith('/docs')
+                      ? prefetchDocs
+                      : nav.to.startsWith('/companies')
+                        ? prefetchCompanies
+                        : undefined
+                  }
                   sx={{
                     width: '100%',
                     justifyContent: 'flex-start',
@@ -683,13 +836,21 @@ export function SiteHeader({
         </Collapse>
       </Box>
 
-      <DimensionMegaMenu
-        anchorEl={megaAnchor}
-        open={Boolean(megaAnchor)}
-        onClose={() => setMegaAnchor(null)}
-        activeTicker="AAPL"
-      />
-      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {megaAnchor && (
+        <Suspense fallback={null}>
+          <DimensionMegaMenu
+            anchorEl={megaAnchor}
+            open={Boolean(megaAnchor)}
+            onClose={() => setMegaAnchor(null)}
+            activeTicker="AAPL"
+          />
+        </Suspense>
+      )}
+      {searchMounted && (
+        <Suspense fallback={null}>
+          <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
+import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import UnfoldLessRoundedIcon from '@mui/icons-material/UnfoldLessRounded';
+import UnfoldMoreRoundedIcon from '@mui/icons-material/UnfoldMoreRounded';
 import { useTheme } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import type { Company } from '../data/companies';
@@ -42,20 +45,39 @@ export function DocsSidebar({
   const rawGroups = getLiveArticleGroupsFor(activeCompany.ticker, activeDimensionId);
   const groups = localizeNavGroups(rawGroups, activeCompany, lang);
 
-  // Match MUI sidebar/mobile drawer: first group + active article's group open by default, others collapsed
+  // Default all groups expanded, with one-click Expand All / Collapse All toggle
   const firstGroupTitle = groups[0]?.groupTitle ?? (isEn ? 'Research Guide' : '研究导读');
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
-    [firstGroupTitle]: true,
-    [activeArticle.group]: true,
-  }));
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
+    groups.reduce<Record<string, boolean>>((acc, g) => {
+      acc[g.groupTitle] = true;
+      return acc;
+    }, {}),
+  );
 
   useEffect(() => {
-    setOpenGroups((prev) => ({
-      ...prev,
-      [firstGroupTitle]: true,
-      [activeArticle.group]: true,
-    }));
-  }, [activeArticle.group, firstGroupTitle]);
+    setOpenGroups((prev) => {
+      const next = { ...prev };
+      for (const g of groups) {
+        if (next[g.groupTitle] === undefined) {
+          next[g.groupTitle] = true;
+        }
+      }
+      next[activeArticle.group] = true;
+      return next;
+    });
+  }, [activeArticle.group, groups.length, firstGroupTitle]);
+
+  const allGroupsExpanded = groups.every((g) => Boolean(openGroups[g.groupTitle]));
+
+  const toggleAllGroups = () => {
+    const nextVal = !allGroupsExpanded;
+    setOpenGroups(
+      groups.reduce<Record<string, boolean>>((acc, g) => {
+        acc[g.groupTitle] = nextVal;
+        return acc;
+      }, {}),
+    );
+  };
 
   const vQuery = activeVersion.isLatest
     ? ''
@@ -82,6 +104,70 @@ export function DocsSidebar({
         gap: 0.65,
       }}
     >
+      <Box
+        sx={{
+          px: 1,
+          pb: 0.5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
+        <Typography
+          noWrap
+          sx={{
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: '0.72rem',
+            fontWeight: 800,
+            letterSpacing: '0.06em',
+            color: 'primary.main',
+          }}
+        >
+          {isEn ? 'BASIC ANALYSIS' : '基础分析目录'}
+        </Typography>
+        <ButtonBase
+          onClick={toggleAllGroups}
+          aria-pressed={allGroupsExpanded}
+          sx={{
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 0.35,
+            px: 0.75,
+            py: 0.25,
+            borderRadius: '6px',
+            fontSize: '0.68rem',
+            fontWeight: 600,
+            color: 'text.secondary',
+            bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#F3F6F9',
+            border: '1px solid',
+            borderColor: 'divider',
+            transition: 'all 140ms ease',
+            '&:hover': {
+              color: 'primary.main',
+              borderColor: isDark ? 'rgba(102,178,255,0.4)' : '#99CCF3',
+              bgcolor: isDark ? 'rgba(0,127,255,0.12)' : '#EBF5FF',
+            },
+          }}
+        >
+          {allGroupsExpanded ? (
+            <UnfoldLessRoundedIcon sx={{ fontSize: 13 }} />
+          ) : (
+            <UnfoldMoreRoundedIcon sx={{ fontSize: 13 }} />
+          )}
+          <span>
+            {allGroupsExpanded
+              ? isEn
+                ? 'Collapse'
+                : '全部收起'
+              : isEn
+                ? 'Expand all'
+                : '全部展开'}
+          </span>
+        </ButtonBase>
+      </Box>
+
       {groups.map((grp) => {
         const isOpen = Boolean(openGroups[grp.groupTitle]);
         return (
@@ -107,10 +193,13 @@ export function DocsSidebar({
               )}
               <Typography
                 variant="subtitle2"
+                noWrap
+                title={grp.groupTitle}
                 sx={{
                   fontWeight: 700,
                   fontSize: '0.86rem',
                   color: 'text.primary',
+                  minWidth: 0,
                 }}
               >
                 {grp.groupTitle}
@@ -181,7 +270,14 @@ export function DocsSidebar({
                     >
                       <Typography
                         component="span"
+                        noWrap
+                        title={art.navLabel}
                         sx={{
+                          flex: 1,
+                          minWidth: 0,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                           fontSize: '0.84rem',
                           fontWeight: 'inherit',
                           color: 'inherit',
@@ -195,6 +291,7 @@ export function DocsSidebar({
                           label="NEW"
                           size="small"
                           sx={{
+                            flexShrink: 0,
                             height: 18,
                             fontSize: '0.62rem',
                             fontWeight: 700,

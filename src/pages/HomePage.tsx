@@ -21,10 +21,25 @@ import { CompanyBrandWall } from '../components/CompanyBrandWall';
 import { CoreCoverageShowcase } from '../components/CoreCoverageShowcase';
 import { MotionReveal } from '../components/MotionReveal';
 import { BrandMark, DimensionIcon } from '../components/BrandMark';
-import { COMPANIES } from '../data/companies';
 import { DIMENSIONS } from '../data/dimensions';
 import { STUDIO_ENABLED } from '../config';
 import { useLanguage } from '../i18n/LanguageContext';
+
+const prefetchDocsRoute = () => {
+  void import('./DocsPage');
+};
+
+const prefetchCompaniesRoute = () => {
+  void import('./CompaniesPage');
+};
+
+const FOOTER_FEATURED_COMPANIES = [
+  { ticker: 'AAPL', name: '苹果', enName: 'Apple' },
+  { ticker: 'BRK', name: '伯克希尔·哈撒韦', enName: 'Berkshire Hathaway' },
+  { ticker: 'AMZN', name: '亚马逊', enName: 'Amazon' },
+  { ticker: 'NVDA', name: '英伟达', enName: 'NVIDIA' },
+  { ticker: 'GOOGL', name: '谷歌', enName: 'Alphabet' },
+] as const;
 
 interface HomePageProps {
   mode: 'light' | 'dark';
@@ -93,18 +108,6 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
   const isDark = theme.palette.mode === 'dark';
   const navigate = useNavigate();
   const { isEn } = useLanguage();
-
-  const homeFeaturedPool = COMPANIES.filter(
-    (c) => c.ticker !== 'PDD' && c.ticker !== 'MEITUAN',
-  );
-  const homeOrderedCompanies = [
-    ...['AAPL', 'BRK', 'AMZN', 'NVDA', 'GOOGL', 'MSFT', 'TTWO', 'NFLX']
-      .map((t) => homeFeaturedPool.find((c) => c.ticker === t))
-      .filter((c): c is NonNullable<typeof c> => Boolean(c)),
-    ...homeFeaturedPool.filter(
-      (c) => !['AAPL', 'BRK', 'AMZN', 'NVDA', 'GOOGL', 'MSFT', 'TTWO', 'NFLX'].includes(c.ticker),
-    ),
-  ];
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -185,7 +188,9 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
                 variant="contained"
                 className="mui-hero-enter"
                 endIcon={<KeyboardArrowRightRoundedIcon className="mui-arrow-glide" />}
-                onClick={() => navigate('/docs/products-services/AAPL')}
+                onClick={() => navigate('/docs/business-model/AAPL')}
+                onMouseEnter={prefetchDocsRoute}
+                onFocus={prefetchDocsRoute}
                 sx={{
                   animationDelay: '170ms',
                   width: { xs: '100%', sm: 'auto' },
@@ -458,6 +463,7 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
               <Paper
                 elevation={0}
                 onClick={() => navigate(`/docs/${dim.id}/AAPL`)}
+                onMouseEnter={prefetchDocsRoute}
                 sx={{
                   width: '100%',
                   p: 3,
@@ -562,6 +568,7 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
           <Paper
             elevation={0}
             onClick={() => navigate(sixthCard.to)}
+            onMouseEnter={sixthCard.to === '/companies' ? prefetchCompaniesRoute : undefined}
             sx={{
               width: '100%',
               p: 3,
@@ -683,11 +690,12 @@ export function HomePage({ mode, onToggleMode }: HomePageProps) {
                 {isEn ? 'Featured Companies' : '精选公司'}
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-                {homeOrderedCompanies.slice(0, 5).map((c) => (
+                {FOOTER_FEATURED_COMPANIES.map((c) => (
                   <Typography
                     key={c.ticker}
                     component={RouterLink}
                     to={`/docs/business-model/${c.ticker}`}
+                    onMouseEnter={prefetchDocsRoute}
                     variant="body2"
                     sx={{ color: 'text.secondary', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                   >

@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SiteHeader } from '../components/SiteHeader';
 import { COMPANIES, SECTORS } from '../data/companies';
 import { DIMENSIONS } from '../data/dimensions';
+import { getLiveVersionsForCompanyDimension } from '../data/cmsStore';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeCompany, localizeSector } from '../i18n/dataLocale';
 
@@ -199,6 +200,8 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
                 gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' },
                 gap: 2.5,
                 alignItems: 'center',
+                contentVisibility: 'auto',
+                containIntrinsicSize: 'auto 142px',
                 transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease',
                 '&:hover': {
                   borderColor: 'primary.main',
@@ -261,7 +264,7 @@ export function CompaniesPage({ mode, onToggleMode }: CompaniesPageProps) {
                 }}
               >
                 {DIMENSIONS.map((d) => {
-                  const covered = c.coveredDimensions.includes(d.id);
+                  const covered = getLiveVersionsForCompanyDimension(c.ticker, d.id).length > 0;
                   return (
                     <Paper
                       key={d.id}

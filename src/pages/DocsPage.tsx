@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Drawer from '@mui/material/Drawer';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -8,7 +9,7 @@ import { STUDIO_ENABLED } from '../config';
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import { useTheme } from '@mui/material/styles';
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
 import { DocsContextSelectors, SiteHeader } from '../components/SiteHeader';
 import { DocsSidebar } from '../components/DocsSidebar';
@@ -16,9 +17,10 @@ import { AppleAllMenusSidebar } from '../components/AppleAllMenusSidebar';
 import { ArticleContent } from '../components/ArticleContent';
 import { ReadingProgressBar } from '../components/MotionReveal';
 import { getCompanyByTicker } from '../data/companies';
-import { getDimensionById } from '../data/dimensions';
+import { DIMENSIONS, getDimensionById } from '../data/dimensions';
 import {
   getLiveArticleBySlug,
+  getLiveVersionsForCompanyDimension,
   resolveLiveCompanyVersion,
   useCmsSnapshot,
 } from '../data/cmsStore';
@@ -50,10 +52,12 @@ const DEFAULT_APPLE_TOC: EmbeddedReportSection[] = [
 export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const navigate = useNavigate();
   const { dimensionId, ticker, articleSlug } = useParams();
   const [searchParams] = useSearchParams();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopSidebarsOpen, setDesktopSidebarsOpen] = useState(true);
   const cmsSnap = useCmsSnapshot();
   void cmsSnap;
 
@@ -68,12 +72,18 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
     activeDim.id,
   );
   const locCompany = localizeCompany(activeCompany, lang);
-  const locVersion = localizeVersion(activeVersion, lang);
+  const locVersion = activeVersion ? localizeVersion(activeVersion, lang) : null;
 
   const customReportSrc =
-    activeVersion.customHtmlReport && activeVersion.customHtmlReport.dimensionId === activeDim.id
+    activeVersion?.customHtmlReport && activeVersion.customHtmlReport.dimensionId === activeDim.id
       ? activeVersion.customHtmlReport.src
       : null;
+
+  const isBasicBusinessModel =
+    Boolean(activeVersion) && !customReportSrc && activeDim.id === 'business-model';
+  const availableDims = DIMENSIONS.filter(
+    (d) => getLiveVersionsForCompanyDimension(activeCompany.ticker, d.id).length > 0,
+  );
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const lastReportSrcRef = useRef<string | null>(null);
@@ -88,11 +98,14 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
   const latestSyncRef = useRef<{ mode: 'light' | 'dark'; lang: 'zh' | 'en' }>({ mode, lang });
   latestSyncRef.current = { mode, lang };
 
+  const getInitialReportHeight = () =>
+    Math.max(820, typeof window !== 'undefined' ? window.innerHeight - 60 : 900);
+
   const [reportActiveSec, setReportActiveSec] = useState<string>('sec-00');
   const [reportSections, setReportSections] = useState<EmbeddedReportSection[]>(
     customReportSrc?.includes('apple-12-products') ? DEFAULT_APPLE_TOC : [],
   );
-  const [reportHeight, setReportHeight] = useState<number>(2200);
+  const [reportHeight, setReportHeight] = useState<number>(getInitialReportHeight);
   const [reportSectionOffsets, setReportSectionOffsets] = useState<Array<{ id: string; top: number }>>([]);
 
   useEffect(() => {
@@ -101,7 +114,7 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
     setReportSections(customReportSrc.includes('apple-12-products') ? DEFAULT_APPLE_TOC : []);
     setReportSectionOffsets([]);
     setReportActiveSec(customReportSrc.includes('apple-12-products') ? 'sec-00' : '');
-    setReportHeight(2200);
+    setReportHeight(getInitialReportHeight());
   }, [customReportSrc]);
 
   useEffect(() => {
@@ -249,6 +262,8 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
         activeArticleSlug={activeArticle.slug}
         activeVersion={activeVersion}
         onToggleMobileDrawer={() => setMobileOpen((prev) => !prev)}
+        desktopSidebarsOpen={desktopSidebarsOpen}
+        onToggleDesktopSidebars={() => setDesktopSidebarsOpen((prev) => !prev)}
       />
       <ReadingProgressBar />
 
@@ -304,18 +319,18 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
 
         {/* Scrollable Multi-Page Tree inside Drawer */}
         <Box sx={{ flex: 1, overflowY: 'auto' }}>
-          {customReportSrc ? (
-            <AppleAllMenusSidebar
-              activeCompany={activeCompany}
-              activeDimensionId={activeDim.id}
-              activeVersion={activeVersion}
-              onNavigate={() => setMobileOpen(false)}
-            />
-          ) : (
+          {isBasicBusinessModel && activeVersion ? (
             <DocsSidebar
               activeCompany={activeCompany}
               activeDimensionId={activeDim.id}
               activeArticle={activeArticle}
+              activeVersion={activeVersion}
+              onNavigate={() => setMobileOpen(false)}
+            />
+          ) : (
+            <AppleAllMenusSidebar
+              activeCompany={activeCompany}
+              activeDimensionId={activeDim.id}
               activeVersion={activeVersion}
               onNavigate={() => setMobileOpen(false)}
             />
@@ -329,33 +344,38 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
         <Box
           sx={{
             display: { xs: 'none', md: 'block' },
-            width: { md: 244, lg: 264 },
+            width: desktopSidebarsOpen ? { md: 244, lg: 264 } : 0,
+            opacity: desktopSidebarsOpen ? 1 : 0,
+            pointerEvents: desktopSidebarsOpen ? 'auto' : 'none',
             flexShrink: 0,
             position: 'sticky',
             top: 60,
             height: 'calc(100vh - 60px)',
-            overflowY: 'auto',
-            borderRight: '1px solid',
+            overflowY: desktopSidebarsOpen ? 'auto' : 'hidden',
+            overflowX: 'hidden',
+            borderRight: desktopSidebarsOpen ? '1px solid' : '0px solid transparent',
             borderColor: 'divider',
+            transition:
+              'width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, border-color 180ms ease',
           }}
         >
-          {customReportSrc ? (
-            <AppleAllMenusSidebar
-              activeCompany={activeCompany}
-              activeDimensionId={activeDim.id}
-              activeVersion={activeVersion}
-            />
-          ) : (
+          {isBasicBusinessModel && activeVersion ? (
             <DocsSidebar
               activeCompany={activeCompany}
               activeDimensionId={activeDim.id}
               activeArticle={activeArticle}
               activeVersion={activeVersion}
             />
+          ) : (
+            <AppleAllMenusSidebar
+              activeCompany={activeCompany}
+              activeDimensionId={activeDim.id}
+              activeVersion={activeVersion}
+            />
           )}
         </Box>
 
-        {/* Center Content (Embedded Report or Single-Page Article) */}
+        {/* Center Content (Embedded Report, Business-Model Basic Analysis, or Empty Dimension State) */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {customReportSrc ? (
             <Box
@@ -371,7 +391,7 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
                 key={customReportSrc}
                 component="iframe"
                 ref={iframeRef}
-                title={locVersion.displayVersion}
+                title={locVersion?.displayVersion ?? activeDim.name}
                 scrolling="no"
                 src={`${customReportSrc}?theme=${initialIframeParamsRef.current.mode}&lang=${initialIframeParamsRef.current.lang}`}
                 onLoad={() => {
@@ -389,13 +409,60 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
                 }}
               />
             </Box>
-          ) : (
+          ) : isBasicBusinessModel && activeVersion ? (
             <ArticleContent
               company={activeCompany}
               dimensionId={activeDim.id}
               article={activeArticle}
               activeVersion={activeVersion}
             />
+          ) : (
+            <Box
+              component="main"
+              className="mui-panel-swap"
+              sx={{ maxWidth: 760, mx: 'auto', px: { xs: 2.25, sm: 4 }, py: { xs: 6, md: 9 } }}
+            >
+              <Paper
+                elevation={0}
+                sx={{
+                  p: { xs: 3, sm: 4 },
+                  borderRadius: '14px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'background.paper',
+                }}
+              >
+                <Typography
+                  variant="overline"
+                  sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '0.08em' }}
+                >
+                  {activeCompany.ticker} · {isEn ? activeDim.enName : activeDim.name}
+                </Typography>
+                <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.75, mb: 1.25 }}>
+                  {isEn
+                    ? `No dedicated ${activeDim.enName} reports for ${locCompany.displayName} yet`
+                    : `${locCompany.displayName} 暂未收录「${activeDim.name}」专题研报`}
+                </Typography>
+                <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 3 }}>
+                  {isEn
+                    ? 'Basic Analysis is exclusively hosted under Business Model. Choose one of this company’s available dimensions below to continue reading.'
+                    : '基础分析仅保留在「商业模式」菜单下。您可以点击下方该标的已收录的维度专题继续深度阅读：'}
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                  {availableDims.map((dim) => (
+                    <Button
+                      key={dim.id}
+                      variant={dim.id === 'business-model' ? 'contained' : 'outlined'}
+                      size="small"
+                      onClick={() => navigate(`/docs/${dim.id}/${activeCompany.ticker}`)}
+                      sx={{ borderRadius: '9px', fontWeight: 700 }}
+                    >
+                      {isEn ? dim.enName : dim.name}
+                    </Button>
+                  ))}
+                </Box>
+              </Paper>
+            </Box>
           )}
         </Box>
 
@@ -404,15 +471,20 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
           component="aside"
           sx={{
             display: { xs: 'none', lg: 'block' },
-            width: 264,
+            width: desktopSidebarsOpen ? 264 : 0,
+            opacity: desktopSidebarsOpen ? 1 : 0,
+            pointerEvents: desktopSidebarsOpen ? 'auto' : 'none',
             flexShrink: 0,
             position: 'sticky',
             top: 60,
             maxHeight: 'calc(100vh - 60px)',
-            overflowY: 'auto',
-            py: 3,
-            pl: 2,
-            pr: 2.5,
+            overflowY: desktopSidebarsOpen ? 'auto' : 'hidden',
+            overflowX: 'hidden',
+            py: desktopSidebarsOpen ? 3 : 0,
+            pl: desktopSidebarsOpen ? 2 : 0,
+            pr: desktopSidebarsOpen ? 2.5 : 0,
+            transition:
+              'width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, padding 220ms ease',
           }}
         >
           <Typography
@@ -444,10 +516,12 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
                   id: sec.id,
                   title: isEn ? sec.titleEn : sec.titleZh,
                 }))
-              : activeArticle.sections.map((sec) => ({
-                  id: sec.id,
-                  title: sec.title,
-                }))
+              : isBasicBusinessModel
+                ? activeArticle.sections.map((sec) => ({
+                    id: sec.id,
+                    title: sec.title,
+                  }))
+                : []
             ).map((sec) => {
               const isCurrent = (customReportSrc ? reportActiveSec : activeSectionId) === sec.id;
               return (
@@ -531,7 +605,7 @@ export function DocsPage({ mode, onToggleMode }: DocsPageProps) {
               }}
             >
               {isEn ? 'Version: ' : '版本：'}
-              {locVersion.displayVersion}
+              {locVersion?.displayVersion ?? (isEn ? 'No reports yet' : '暂无专题研报')}
             </Typography>
             <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.25, mb: 1.25 }}>
               {locCompany.sector} · {isEn ? 'Rating' : '评级'} {activeCompany.rating}
