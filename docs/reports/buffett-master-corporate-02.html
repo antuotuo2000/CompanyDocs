@@ -627,6 +627,104 @@
     }
   </style>
 
+
+  <style id="gptdocsBuffettQuotesFix">
+    .quote-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 14px !important;
+    }
+    @media (max-width: 640px) {
+      .quote-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+    .quote-card {
+      justify-content: flex-start !important;
+      gap: 10px !important;
+    }
+    .quote-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quote-card-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin: 2px 0 0;
+    }
+    .quote-zh {
+      font-size: 0.91rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.62;
+      padding-left: 11px;
+      border-left: 3px solid var(--mui-teal-main, var(--mui-primary-main));
+      margin: 0;
+    }
+    .quote-en {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.52;
+      padding-left: 11px;
+      border-left: 2px solid var(--border-default);
+      margin: 0;
+    }
+    .quote-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      margin-top: auto;
+      border-top: 1px solid var(--divider);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .mui-mini-btn.active {
+      background: var(--mui-warning-bg);
+      border-color: var(--mui-warning-border);
+      color: var(--mui-warning-text);
+    }
+    .quote-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    .quote-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      min-width: 720px;
+      background: var(--bg-paper-solid);
+    }
+    .quote-table th {
+      text-align: left;
+      padding: 11px 13px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .quote-table td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--divider);
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+    .quote-table tr:last-child td { border-bottom: none; }
+    .quote-table tr:hover td { background: var(--bg-hover); }
+  </style>
+
 </head>
 <body>
 <div id="gptdocsChromeStubs" hidden style="display:none !important" aria-hidden="true"><div id="sidebarToggleBtn"></div><div id="quickJumpInput"></div><div id="quickJumpPopover"></div><div id="langSwitchGroup"></div><div id="langZhBtn"></div><div id="langEnBtn"></div><div id="appbarThemeBtn"></div><div id="appbarThemeIcon"></div><div id="muiSidebar"></div><div id="seriesHub"></div><div id="seriesPrevBtn"></div><div id="seriesDoneBtn"></div><div id="tocList"></div><div id="sideThemeLightBtn"></div><div id="sideThemeDarkBtn"></div><div id="sideExportBtn"></div><div id="sidePrintBtn"></div><div id="sideCopyFavBtn"></div></div>
